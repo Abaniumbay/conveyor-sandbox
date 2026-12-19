@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import test from 'node:test';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -21,9 +22,21 @@ test('prints the package version with --version', () => {
   assert.equal(result.stderr, '');
 });
 
-function run(args, lang = 'en_US.UTF-8') {
+test('--version is independent of cwd and locale', () => {
+  const packageJson = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+  for (const lang of ['fa_IR.UTF-8', 'en_US.UTF-8']) {
+    const result = run(['--version'], lang, tmpdir());
+
+    assert.equal(result.status, 0);
+    assert.equal(result.stdout, `${packageJson.version}\n`);
+    assert.equal(result.stderr, '');
+  }
+});
+
+function run(args, lang = 'en_US.UTF-8', cwd = undefined) {
   return spawnSync(process.execPath, [command, ...args], {
     encoding: 'utf8',
+    cwd,
     env: { ...process.env, LANG: lang },
   });
 }
