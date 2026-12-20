@@ -6,6 +6,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const INFORMAL_WORD = 'Howdy';
+const BYE_WORD = 'Ciao';
 const command = fileURLToPath(new URL('../bin/greet.mjs', import.meta.url));
 
 test('exposes greet as a package command', () => {
@@ -137,7 +138,7 @@ test('prints usage to stdout with --help and -h', () => {
 test('usage text has one line per supported option', () => {
   const lines = run(['--help']).stdout.split('\n');
 
-  for (const option of ['--help, -h', '--version', 'farewell [name]', 'goodbye [name]', 'session [name]', 'hi [name]', 'hey [name]']) {
+  for (const option of ['--help, -h', '--version', 'farewell [name]', 'goodbye [name]', 'session [name]', 'hi [name]', 'hey [name]', 'bye [name]']) {
     assert.equal(lines.slice(1).filter((line) => line.trim().startsWith(option)).length, 1, option);
   }
 });
@@ -266,7 +267,7 @@ test('help lists goodbye as an alias right after farewell', () => {
 test('usage synopsis names goodbye', () => {
   const first = run(['--help']).stdout.split('\n')[0];
   assert.match(first, /^Usage: greet/);
-  for (const part of ['farewell [name]', 'goodbye [name]', '| -v |', 'session [name]', 'hi [name]']) assert.ok(first.includes(part), part);
+  for (const part of ['farewell [name]', 'goodbye [name]', '| -v |', 'session [name]', 'hi [name]', 'hey [name]', 'bye [name]']) assert.ok(first.includes(part), part);
 });
 
 test('goodbye with too many names and unknown words use the farewell usage', () => {
@@ -382,4 +383,82 @@ test('hey error paths and --version precedence', () => {
     assert.equal(r.stdout, '1.0.0\n');
     assert.equal(r.stderr, '');
   }
+});
+
+test('bye says goodbye to the default name', () => {
+  const result = run(['bye']);
+
+  assert.equal(result.status, 0);
+  assert.equal(result.stdout, `${BYE_WORD}, world!\n`);
+  assert.equal(result.stderr, '');
+});
+
+test('bye word is one of the approved words and prefixes its output', () => {
+  const result = run(['bye']);
+
+  assert.ok(['Bye', 'Ciao'].includes(BYE_WORD));
+  assert.ok(result.stdout.startsWith(`${BYE_WORD}, `));
+});
+
+test('bye treats blank names as the default name', () => {
+  for (const name of ['', '   ']) {
+    const result = run(['bye', name]);
+
+    assert.equal(result.status, 0);
+    assert.equal(result.stdout, `${BYE_WORD}, world!\n`);
+    assert.equal(result.stderr, '');
+  }
+});
+
+test('bye says goodbye to a supplied name using the default word', () => {
+  const named = run(['bye', 'Ada']);
+  const bare = run(['bye']);
+
+  assert.equal(named.status, 0);
+  assert.equal(named.stdout, `${BYE_WORD}, Ada!\n`);
+  assert.equal(named.stderr, '');
+  assert.equal(named.stdout.split(',')[0], bare.stdout.split(',')[0]);
+});
+
+test('bye trims a supplied name', () => {
+  const result = run(['bye', '  Ada  ']);
+
+  assert.equal(result.status, 0);
+  assert.equal(result.stdout, `${BYE_WORD}, Ada!\n`);
+  assert.equal(result.stderr, '');
+});
+
+test('bye rejects extra names and non-exact spellings', () => {
+  for (const args of [['bye', 'Ada', 'Grace'], ['Bye'], ['byes']]) {
+    const result = run(args);
+
+    assert.equal(result.status, 2);
+    assert.equal(result.stdout, '');
+    assert.match(result.stderr, /^Usage: greet/);
+  }
+});
+
+test('--version wins over bye', () => {
+  for (const args of [['bye', '--version'], ['--version', 'bye']]) {
+    const result = run(args);
+
+    assert.equal(result.status, 0);
+    assert.equal(result.stdout, '1.0.0\n');
+    assert.equal(result.stderr, '');
+  }
+});
+
+test('help lists bye once with a description and the synopsis', () => {
+  const help = run(['--help']);
+  const lines = help.stdout.split('\n');
+  const rows = lines.slice(1).filter((line) => line.trim().startsWith('bye [name]'));
+
+  assert.ok(lines[0].startsWith('Usage: greet'));
+  assert.ok(lines[0].includes('bye [name]'));
+  assert.equal(rows.length, 1);
+  assert.ok(rows[0].trim().slice('bye [name]'.length).trim().length > 0);
+  assert.equal(run(['-h']).stdout, help.stdout);
+  const bogus = run(['--bogus']);
+  assert.equal(bogus.status, 1);
+  assert.equal(bogus.stderr, help.stdout);
 });
