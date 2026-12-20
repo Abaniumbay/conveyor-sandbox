@@ -314,6 +314,13 @@ test('hi with too many names or a different spelling prints usage and exits 2', 
   }
 });
 
+test('bare greet prints usage to stderr and exits 2', () => {
+  const r = run([]);
+  assert.equal(r.status, 2);
+  assert.equal(r.stdout, '');
+  assert.equal(r.stderr, 'Usage: greet farewell [name]\n');
+});
+
 test('help lists hi once with a description and keeps -h and unknown option output', () => {
   const help = run(['--help']);
   const rows = help.stdout.split('\n').slice(1).filter((l) => l.trim().startsWith('hi [name]'));
