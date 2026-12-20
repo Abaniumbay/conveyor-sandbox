@@ -138,7 +138,7 @@ test('prints usage to stdout with --help and -h', () => {
 test('usage text has one line per supported option', () => {
   const lines = run(['--help']).stdout.split('\n');
 
-  for (const option of ['--help, -h', '--version', 'farewell [name]', 'goodbye [name]', 'session [name]', 'hi [name]', 'hey [name]', 'bye [name]', 'night [name]']) {
+  for (const option of ['--help, -h', '--version', 'farewell [name]', 'goodbye [name]', 'session [name]', 'hi [name]', 'hey [name]', 'bye [name]', 'night [name]', 'morning [name]']) {
     assert.equal(lines.slice(1).filter((line) => line.trim().startsWith(option)).length, 1, option);
   }
 });
@@ -267,7 +267,7 @@ test('help lists goodbye as an alias right after farewell', () => {
 test('usage synopsis names goodbye', () => {
   const first = run(['--help']).stdout.split('\n')[0];
   assert.match(first, /^Usage: greet/);
-  for (const part of ['farewell [name]', 'goodbye [name]', '| -v |', 'session [name]', 'hi [name]', 'hey [name]', 'bye [name]', 'night [name]']) assert.ok(first.includes(part), part);
+  for (const part of ['farewell [name]', 'goodbye [name]', '| -v |', 'session [name]', 'hi [name]', 'hey [name]', 'bye [name]', 'night [name]', 'morning [name]']) assert.ok(first.includes(part), part);
 });
 
 test('goodbye with too many names and unknown words use the farewell usage', () => {
@@ -520,6 +520,71 @@ test('help lists night once with a description and the synopsis', () => {
   assert.equal(rows.length, 1);
   assert.ok(rows[0].trim().slice('night [name]'.length).trim().length > 0);
   assert.ok(lines.findIndex((l) => l.trim().startsWith('night [name]')) > lines.findIndex((l) => l.trim().startsWith('bye [name]')));
+  assert.equal(run(['-h']).stdout, help.stdout);
+  const bogus = run(['--bogus']);
+  assert.equal(bogus.status, 1);
+  assert.equal(bogus.stderr, help.stdout);
+});
+
+test('morning says good morning to the default name in any locale', () => {
+  for (const lang of ['en_US.UTF-8', 'fa_IR.UTF-8']) {
+    const result = run(['morning'], lang);
+
+    assert.equal(result.status, 0);
+    assert.equal(result.stdout, 'Good morning, world!\n');
+    assert.equal(result.stderr, '');
+  }
+});
+
+test('morning treats blank names as the default name', () => {
+  for (const name of ['', '   ']) {
+    const result = run(['morning', name]);
+
+    assert.equal(result.status, 0);
+    assert.equal(result.stdout, 'Good morning, world!\n');
+    assert.equal(result.stderr, '');
+  }
+});
+
+test('morning says good morning to a supplied name and trims it', () => {
+  for (const name of ['Ada', '  Ada  ']) {
+    const result = run(['morning', name]);
+
+    assert.equal(result.status, 0);
+    assert.equal(result.stdout, 'Good morning, Ada!\n');
+    assert.equal(result.stderr, '');
+  }
+});
+
+test('morning rejects extra names and non-exact spellings', () => {
+  for (const args of [['morning', 'Ada', 'Grace'], ['Morning'], ['MORNING'], ['mornings']]) {
+    const result = run(args);
+
+    assert.equal(result.status, 2);
+    assert.equal(result.stdout, '');
+    assert.equal(result.stderr, 'Usage: greet farewell [name]\n');
+  }
+});
+
+test('--version wins over morning', () => {
+  for (const args of [['morning', '--version'], ['--version', 'morning']]) {
+    const result = run(args);
+
+    assert.equal(result.status, 0);
+    assert.equal(result.stdout, '1.0.0\n');
+  }
+});
+
+test('help lists morning once with a description and the synopsis', () => {
+  const help = run(['--help']);
+  const lines = help.stdout.split('\n');
+  const rows = lines.slice(1).filter((line) => line.trim().startsWith('morning [name]'));
+
+  assert.ok(lines[0].includes('night [name] | morning [name]'));
+  assert.equal(lines[0].split('morning [name]').length - 1, 1);
+  assert.equal(rows.length, 1);
+  assert.ok(rows[0].trim().slice('morning [name]'.length).trim().length > 0);
+  assert.ok(lines.findIndex((l) => l.trim().startsWith('morning [name]')) > lines.findIndex((l) => l.trim().startsWith('night [name]')));
   assert.equal(run(['-h']).stdout, help.stdout);
   const bogus = run(['--bogus']);
   assert.equal(bogus.status, 1);
