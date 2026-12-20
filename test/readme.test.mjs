@@ -16,7 +16,6 @@ const options = [
   { name: 'session [name]', args: ['session', 'Sara'], example: 'greet session Sara', output: ['Hello, Sara!', 'Goodbye, Sara!'] },
   { name: 'hi [name]', args: ['hi', 'Ada'], example: 'greet hi Ada', output: ['Hello, Ada!'] },
   { name: 'hey [name]', args: ['hey', 'Ada'], example: 'greet hey Ada', output: [`${INFORMAL_WORD}, Ada!`] },
-  { name: 'bye [name]', args: ['bye', 'Ada'], example: 'greet bye Ada', output: [`${BYE_WORD}, Ada!`] },
 ];
 
 for (const option of options) {
@@ -33,6 +32,19 @@ for (const option of options) {
     assert.equal(result.stdout, `${option.output.join('\n')}\n`);
   });
 }
+
+test('README documents bye [name] with a matching example', () => {
+  assert.ok(readme.includes('`bye [name]`'), 'option is listed');
+  assert.ok(readme.includes('`greet bye Ada`'), 'example is listed');
+  assert.ok(readme.includes(`${BYE_WORD}, Ada!`), 'output is listed');
+
+  const result = spawnSync(process.execPath, [command, 'bye', 'Ada'], {
+    encoding: 'utf8',
+    env: { ...process.env, LANG: 'en_US.UTF-8' },
+  });
+  assert.equal(result.status, 0);
+  assert.equal(result.stdout, `${BYE_WORD}, Ada!\n`);
+});
 
 test('README documents goodbye [name] with a matching example', () => {
   assert.ok(readme.includes('`goodbye [name]`'), 'option is listed');
