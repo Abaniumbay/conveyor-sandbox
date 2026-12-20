@@ -89,8 +89,9 @@ with `--name-file`; that prints the `Usage:` message to stderr and exits with
 status 2.
 
 The installed `greet` command supports `--version` (short form `-v`), which prints the package
-version from `package.json` and exits 0 without greeting. It wins over any other
-arguments, wherever it appears.
+version from `package.json` and exits 0 without greeting. `--version` wins over
+any other arguments, wherever it appears. `-v` is recognised only as the sole
+argument (`greet -v`).
 
 The standalone command also supports `--color auto` to apply ANSI color codes
 to the greeting. This option has terminal-only behavior: when stdout is a terminal,
