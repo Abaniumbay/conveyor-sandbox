@@ -9,6 +9,7 @@ const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
 
 const options = [
   { name: '--version', args: ['--version'], example: 'greet --version', output: ['1.0.0'] },
+  { name: '-v', args: ['-v'], example: 'greet -v', output: ['1.0.0'] },
   { name: 'farewell [name]', args: ['farewell', 'Sara'], example: 'greet farewell Sara', output: ['Goodbye, Sara!'] },
   { name: 'session [name]', args: ['session', 'Sara'], example: 'greet session Sara', output: ['Hello, Sara!', 'Goodbye, Sara!'] },
 ];

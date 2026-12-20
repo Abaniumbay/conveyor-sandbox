@@ -88,7 +88,7 @@ no names and no other names are given, nothing is printed and the exit status is
 with `--name-file`; that prints the `Usage:` message to stderr and exits with
 status 2.
 
-The installed `greet` command supports `--version`, which prints the package
+The installed `greet` command supports `--version` (short form `-v`), which prints the package
 version from `package.json` and exits 0 without greeting. It wins over any other
 arguments, wherever it appears.
 
