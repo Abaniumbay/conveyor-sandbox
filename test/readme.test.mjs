@@ -11,6 +11,7 @@ const options = [
   { name: '--version', args: ['--version'], example: 'greet --version', output: ['1.0.0'] },
   { name: 'farewell [name]', args: ['farewell', 'Sara'], example: 'greet farewell Sara', output: ['Goodbye, Sara!'] },
   { name: 'session [name]', args: ['session', 'Sara'], example: 'greet session Sara', output: ['Hello, Sara!', 'Goodbye, Sara!'] },
+  { name: 'hi [name]', args: ['hi', 'Ada'], example: 'greet hi Ada', output: ['Hello, Ada!'] },
 ];
 
 for (const option of options) {
@@ -73,4 +74,15 @@ test('README describes goodbye as an alias of farewell next to the farewell row'
   assert.ok(rows[0].includes('farewell'));
   const lines = readme.split('\n');
   assert.equal(lines.indexOf(rows[0]) - lines.findIndex((l) => l.startsWith('| `farewell [name]`')), 1);
+});
+
+test('README has one hi [name] row inside the options table', () => {
+  const lines = readme.split('\n');
+  const rows = lines.filter((line) => line.startsWith('| `hi [name]`'));
+  assert.equal(rows.length, 1);
+  const cells = rows[0].split(/(?<!\\)\|/).map((c) => c.trim());
+  assert.ok(cells[2].length > 0, 'description');
+  assert.ok(cells[3].includes('greet hi Ada') && cells[3].includes('Hello, Ada!'));
+  const i = lines.indexOf(rows[0]);
+  assert.ok(lines[i - 1].startsWith('|'), 'contiguous with table');
 });

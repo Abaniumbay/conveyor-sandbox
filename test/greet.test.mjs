@@ -136,7 +136,7 @@ test('prints usage to stdout with --help and -h', () => {
 test('usage text has one line per supported option', () => {
   const lines = run(['--help']).stdout.split('\n');
 
-  for (const option of ['--help, -h', '--version', 'farewell [name]', 'goodbye [name]', 'session [name]']) {
+  for (const option of ['--help, -h', '--version', 'farewell [name]', 'goodbye [name]', 'session [name]', 'hi [name]']) {
     assert.equal(lines.slice(1).filter((line) => line.trim().startsWith(option)).length, 1, option);
   }
 });
@@ -265,7 +265,7 @@ test('help lists goodbye as an alias right after farewell', () => {
 test('usage synopsis names goodbye', () => {
   const first = run(['--help']).stdout.split('\n')[0];
   assert.match(first, /^Usage: greet/);
-  for (const part of ['farewell [name]', 'goodbye [name]', '| -v |', 'session [name]']) assert.ok(first.includes(part), part);
+  for (const part of ['farewell [name]', 'goodbye [name]', '| -v |', 'session [name]', 'hi [name]']) assert.ok(first.includes(part), part);
 });
 
 test('goodbye with too many names and unknown words use the farewell usage', () => {
@@ -281,4 +281,54 @@ test('goodbye with too many names and unknown words use the farewell usage', () 
     assert.equal(r.stdout, '');
     assert.equal(r.stderr, 'Usage: greet farewell [name]\n');
   }
+});
+
+test('hi greets the default and a given name', () => {
+  for (const [args, out] of [[['hi'], 'Hello, world!\n'], [['hi', 'Ada'], 'Hello, Ada!\n'], [['hi', ''], 'Hello, world!\n'], [['hi', '   '], 'Hello, world!\n']]) {
+    const r = run(args);
+    assert.equal(r.status, 0);
+    assert.equal(r.stdout, out);
+    assert.equal(r.stderr, '');
+  }
+});
+
+test('hi equals the first line of session in every locale', () => {
+  for (const lang of ['en_US.UTF-8', 'fa_IR.UTF-8']) {
+    for (const extra of [[], ['Ada']]) {
+      const a = run(['hi', ...extra], lang);
+      const b = run(['session', ...extra], lang);
+      assert.equal(a.status, 0);
+      assert.equal(a.stderr, '');
+      assert.equal(a.stdout, `${b.stdout.split('\n')[0]}\n`);
+    }
+  }
+  assert.equal(run(['hi', 'Ada'], 'fa_IR.UTF-8').stdout, 'سلام، Ada!\n');
+});
+
+test('hi with too many names or a different spelling prints usage and exits 2', () => {
+  for (const args of [['hi', 'Ada', 'Grace'], ['hello'], ['hi!'], ['Hi']]) {
+    const r = run(args);
+    assert.equal(r.status, 2);
+    assert.equal(r.stdout, '');
+    assert.match(r.stderr, /^Usage: greet/);
+  }
+});
+
+test('bare greet prints usage to stderr and exits 2', () => {
+  const r = run([]);
+  assert.equal(r.status, 2);
+  assert.equal(r.stdout, '');
+  assert.equal(r.stderr, 'Usage: greet farewell [name]\n');
+});
+
+test('help lists hi once with a description and keeps -h and unknown option output', () => {
+  const help = run(['--help']);
+  const rows = help.stdout.split('\n').slice(1).filter((l) => l.trim().startsWith('hi [name]'));
+  assert.equal(rows.length, 1);
+  assert.ok(rows[0].trim().slice('hi [name]'.length).trim().length > 0);
+  assert.equal(run(['-h']).stdout, help.stdout);
+  const bogus = run(['--bogus']);
+  assert.equal(bogus.status, 1);
+  assert.equal(bogus.stdout, '');
+  assert.equal(bogus.stderr, help.stdout);
 });
