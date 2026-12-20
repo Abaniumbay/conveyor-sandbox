@@ -5,7 +5,7 @@ Throwaway repository for testing Conveyor changes on the staging instance
 
 | Option | Description | Example |
 | --- | --- | --- |
-| `--help`, `-h` | Print usage and exit 0. Unknown options print it to stderr and exit 1. | `greet --help` prints `Usage: greet [--help \| -h \| --version \| -v \| farewell [name] \| goodbye [name] \| session [name] \| hi [name] \| hey [name] \| bye [name]]` followed by one line per option |
+| `--help`, `-h` | Print usage and exit 0. Unknown options print it to stderr and exit 1. | `greet --help` prints `Usage: greet [--help \| -h \| --version \| -v \| farewell [name] \| goodbye [name] \| session [name] \| hi [name] \| hey [name] \| bye [name] \| night [name]]` followed by one line per option |
 | `--version`, `-v` | Print the package version. | `greet --version` prints `1.0.0`; `greet -v` prints `1.0.0` |
 | `farewell [name]` | Print a goodbye, optionally to a name. | `greet farewell Sara` prints `Goodbye, Sara!` |
 | `goodbye [name]` | Alias of `farewell`. | `greet goodbye Sara` prints `Goodbye, Sara!` |
@@ -13,6 +13,7 @@ Throwaway repository for testing Conveyor changes on the staging instance
 | `hi [name]` | Print a greeting, optionally to a name. | `greet hi Ada` prints `Hello, Ada!` |
 | `hey [name]` | Print an informal greeting, optionally to a name. | `greet hey Ada` prints `Howdy, Ada!` |
 | `bye [name]` | Print a short goodbye, optionally to a name. | `greet bye Ada` prints `Ciao, Ada!` |
+| `night [name]` | Print a good night, optionally to a name. | `greet night Ada` prints `Good night, Ada!` |
 
 ## Standalone greeting
 
