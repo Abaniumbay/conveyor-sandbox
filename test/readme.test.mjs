@@ -10,6 +10,7 @@ const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
 const options = [
   { name: '--version', args: ['--version'], example: 'greet --version', output: ['1.0.0'] },
   { name: 'farewell [name]', args: ['farewell', 'Sara'], example: 'greet farewell Sara', output: ['Goodbye, Sara!'] },
+  { name: 'goodbye [name]', args: ['goodbye', 'Sara'], example: 'greet goodbye Sara', output: ['Goodbye, Sara!'] },
   { name: 'session [name]', args: ['session', 'Sara'], example: 'greet session Sara', output: ['Hello, Sara!', 'Goodbye, Sara!'] },
 ];
 
@@ -51,4 +52,13 @@ test('README documents -v with a matching example', () => {
   });
   assert.equal(result.status, 0);
   assert.equal(result.stdout, '1.0.0\n');
+});
+
+test('README describes goodbye as an alias of farewell next to the farewell row', () => {
+  const rows = readme.split('\n').filter((line) => line.startsWith('| `goodbye [name]`'));
+  assert.equal(rows.length, 1);
+  assert.match(rows[0], /alias/i);
+  assert.ok(rows[0].includes('farewell'));
+  const lines = readme.split('\n');
+  assert.equal(lines.indexOf(rows[0]) - lines.findIndex((l) => l.startsWith('| `farewell [name]`')), 1);
 });

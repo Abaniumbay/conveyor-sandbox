@@ -136,7 +136,7 @@ test('prints usage to stdout with --help and -h', () => {
 test('usage text has one line per supported option', () => {
   const lines = run(['--help']).stdout.split('\n');
 
-  for (const option of ['--help, -h', '--version', 'farewell [name]', 'session [name]']) {
+  for (const option of ['--help, -h', '--version', 'farewell [name]', 'goodbye [name]', 'session [name]']) {
     assert.equal(lines.slice(1).filter((line) => line.trim().startsWith(option)).length, 1, option);
   }
 });
@@ -212,4 +212,73 @@ test('docs/reference.md mentions -v as the short form of --version', () => {
   const docs = readFileSync(new URL('../docs/reference.md', import.meta.url), 'utf8');
 
   assert.match(docs, /`--version`[^]*`-v`/);
+});
+
+test('goodbye prints the unnamed and named farewell', () => {
+  const bare = run(['goodbye']);
+  assert.equal(bare.status, 0);
+  assert.equal(bare.stdout, 'Goodbye!\n');
+  assert.equal(bare.stderr, '');
+  const named = run(['goodbye', 'Ada']);
+  assert.equal(named.status, 0);
+  assert.equal(named.stdout, 'Goodbye, Ada!\n');
+  assert.equal(named.stderr, '');
+});
+
+test('goodbye is identical to farewell in every locale and for any name', () => {
+  for (const lang of ['fa_IR.UTF-8', 'en_US.UTF-8']) {
+    const a = run(['goodbye'], lang);
+    const b = run(['farewell'], lang);
+    assert.deepEqual([a.status, a.stdout, a.stderr], [b.status, b.stdout, b.stderr]);
+    assert.equal(a.stdout, 'Goodbye!\n');
+  }
+  for (const name of ['Ada', '', '   ']) {
+    const a = run(['goodbye', name]);
+    const b = run(['farewell', name]);
+    assert.deepEqual([a.status, a.stdout, a.stderr], [b.status, b.stdout, b.stderr]);
+  }
+});
+
+test('--version wins over goodbye', () => {
+  const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+  for (const args of [['goodbye', '--version'], ['--version', 'goodbye']]) {
+    const result = run(args);
+    assert.equal(result.status, 0);
+    assert.equal(result.stdout, `${version}\n`);
+    assert.equal(result.stderr, '');
+  }
+});
+
+test('help lists goodbye as an alias right after farewell', () => {
+  const lines = run(['--help']).stdout.split('\n');
+  const rest = lines.slice(1);
+  const goodbye = rest.filter((l) => l.trim().startsWith('goodbye [name]'));
+  assert.equal(goodbye.length, 1);
+  assert.match(goodbye[0], /alias/i);
+  assert.match(goodbye[0], /farewell/);
+  const f = lines.findIndex((l, i) => i > 0 && l.trim().startsWith('farewell [name]'));
+  const g = lines.findIndex((l, i) => i > 0 && l.trim().startsWith('goodbye [name]'));
+  assert.equal(g - f, 1);
+  assert.ok(!lines.slice(f, g).some((l) => l.trim().startsWith('session [name]')));
+});
+
+test('usage synopsis names goodbye', () => {
+  const first = run(['--help']).stdout.split('\n')[0];
+  assert.match(first, /^Usage: greet/);
+  for (const part of ['farewell [name]', 'goodbye [name]', '| -v |', 'session [name]']) assert.ok(first.includes(part), part);
+});
+
+test('goodbye with too many names and unknown words use the farewell usage', () => {
+  const a = run(['goodbye', 'Ada', 'Grace']);
+  const b = run(['farewell', 'Ada', 'Grace']);
+  assert.equal(a.status, 2);
+  assert.equal(a.stdout, '');
+  assert.match(a.stderr, /^Usage: greet farewell \[name\]\n$/);
+  assert.deepEqual([a.status, a.stdout, a.stderr], [b.status, b.stdout, b.stderr]);
+  for (const word of ['goodbyes', 'Goodbye', 'hello']) {
+    const r = run([word]);
+    assert.equal(r.status, 2);
+    assert.equal(r.stdout, '');
+    assert.equal(r.stderr, 'Usage: greet farewell [name]\n');
+  }
 });
