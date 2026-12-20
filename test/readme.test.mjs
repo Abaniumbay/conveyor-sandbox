@@ -28,6 +28,19 @@ for (const option of options) {
   });
 }
 
+test('README documents goodbye [name] with a matching example', () => {
+  assert.ok(readme.includes('`goodbye [name]`'), 'option is listed');
+  assert.ok(readme.includes('`greet goodbye Sara`'), 'example is listed');
+  assert.ok(readme.includes('Goodbye, Sara!'), 'output is listed');
+
+  const result = spawnSync(process.execPath, [command, 'goodbye', 'Sara'], {
+    encoding: 'utf8',
+    env: { ...process.env, LANG: 'en_US.UTF-8' },
+  });
+  assert.equal(result.status, 0);
+  assert.equal(result.stdout, 'Goodbye, Sara!\n');
+});
+
 test('README documents --help and -h with a matching example', () => {
   assert.ok(readme.includes('`--help`, `-h`'), 'option is listed');
   assert.ok(readme.includes('`greet --help`'), 'example is listed');
@@ -51,4 +64,13 @@ test('README documents -v with a matching example', () => {
   });
   assert.equal(result.status, 0);
   assert.equal(result.stdout, '1.0.0\n');
+});
+
+test('README describes goodbye as an alias of farewell next to the farewell row', () => {
+  const rows = readme.split('\n').filter((line) => line.startsWith('| `goodbye [name]`'));
+  assert.equal(rows.length, 1);
+  assert.match(rows[0], /alias/i);
+  assert.ok(rows[0].includes('farewell'));
+  const lines = readme.split('\n');
+  assert.equal(lines.indexOf(rows[0]) - lines.findIndex((l) => l.startsWith('| `farewell [name]`')), 1);
 });
