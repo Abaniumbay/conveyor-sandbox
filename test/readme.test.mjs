@@ -8,6 +8,7 @@ const command = fileURLToPath(new URL('../bin/greet.mjs', import.meta.url));
 const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
 
 const INFORMAL_WORD = 'Howdy';
+const BYE_WORD = 'Ciao';
 
 const options = [
   { name: '--version', args: ['--version'], example: 'greet --version', output: ['1.0.0'] },
@@ -31,6 +32,19 @@ for (const option of options) {
     assert.equal(result.stdout, `${option.output.join('\n')}\n`);
   });
 }
+
+test('README documents bye [name] with a matching example', () => {
+  assert.ok(readme.includes('`bye [name]`'), 'option is listed');
+  assert.ok(readme.includes('`greet bye Ada`'), 'example is listed');
+  assert.ok(readme.includes(`${BYE_WORD}, Ada!`), 'output is listed');
+
+  const result = spawnSync(process.execPath, [command, 'bye', 'Ada'], {
+    encoding: 'utf8',
+    env: { ...process.env, LANG: 'en_US.UTF-8' },
+  });
+  assert.equal(result.status, 0);
+  assert.equal(result.stdout, `${BYE_WORD}, Ada!\n`);
+});
 
 test('README documents goodbye [name] with a matching example', () => {
   assert.ok(readme.includes('`goodbye [name]`'), 'option is listed');
@@ -97,6 +111,16 @@ test('README has one hey [name] row inside the options table', () => {
   const cells = rows[0].split(/(?<!\\)\|/).map((c) => c.trim());
   assert.ok(cells[2].length > 0, 'description');
   assert.ok(cells[3].includes('greet hey Ada') && cells[3].includes(`${INFORMAL_WORD}, Ada!`));
+  assert.ok(lines[lines.indexOf(rows[0]) - 1].startsWith('|'), 'contiguous with table');
+});
+
+test('README has one bye [name] row inside the options table', () => {
+  const lines = readme.split('\n');
+  const rows = lines.filter((line) => line.startsWith('| `bye [name]`'));
+  assert.equal(rows.length, 1);
+  const cells = rows[0].split(/(?<!\\)\|/).map((cell) => cell.trim());
+  assert.ok(cells[2].length > 0, 'description');
+  assert.ok(cells[3].includes('greet bye Ada') && cells[3].includes(`${BYE_WORD}, Ada!`));
   assert.ok(lines[lines.indexOf(rows[0]) - 1].startsWith('|'), 'contiguous with table');
 });
 
