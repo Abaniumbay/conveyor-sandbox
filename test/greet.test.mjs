@@ -5,6 +5,7 @@ import test from 'node:test';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
+const INFORMAL_WORD = 'Howdy';
 const command = fileURLToPath(new URL('../bin/greet.mjs', import.meta.url));
 
 test('exposes greet as a package command', () => {
@@ -136,7 +137,7 @@ test('prints usage to stdout with --help and -h', () => {
 test('usage text has one line per supported option', () => {
   const lines = run(['--help']).stdout.split('\n');
 
-  for (const option of ['--help, -h', '--version', 'farewell [name]', 'goodbye [name]', 'session [name]', 'hi [name]']) {
+  for (const option of ['--help, -h', '--version', 'farewell [name]', 'goodbye [name]', 'session [name]', 'hi [name]', 'hey [name]']) {
     assert.equal(lines.slice(1).filter((line) => line.trim().startsWith(option)).length, 1, option);
   }
 });
@@ -331,4 +332,54 @@ test('help lists hi once with a description and keeps -h and unknown option outp
   assert.equal(bogus.status, 1);
   assert.equal(bogus.stdout, '');
   assert.equal(bogus.stderr, help.stdout);
+});
+
+test('hey greets the default and a given name informally', () => {
+  for (const [args, name] of [[['hey'], 'world'], [['hey', ''], 'world'], [['hey', '   '], 'world'], [['hey', 'Ada'], 'Ada'], [['hey', '  Ada  '], 'Ada']]) {
+    const r = run(args);
+    assert.equal(r.status, 0);
+    assert.equal(r.stdout, `${INFORMAL_WORD}, ${name}!\n`);
+    assert.equal(r.stderr, '');
+  }
+  assert.notEqual(run(['hey']).stdout, run(['hi']).stdout);
+  assert.equal(run(['hi']).stdout, 'Hello, world!\n');
+});
+
+test('help lists hey once with a description and the synopsis', () => {
+  const help = run(['--help']);
+  const lines = help.stdout.split('\n');
+  assert.ok(lines[0].includes('hey [name]'));
+  const rows = lines.slice(1).filter((l) => l.trim().startsWith('hey [name]'));
+  assert.equal(rows.length, 1);
+  assert.ok(rows[0].trim().slice('hey [name]'.length).trim().length > 0);
+  assert.equal(run(['-h']).stdout, help.stdout);
+  assert.equal(run(['--bogus']).stderr, help.stdout);
+});
+
+test('existing commands keep their output next to hey', () => {
+  for (const [args, out] of [[['hi'], 'Hello, world!\n'], [['hi', 'Ada'], 'Hello, Ada!\n'], [['farewell'], 'Goodbye!\n'], [['goodbye', 'Ada'], 'Goodbye, Ada!\n'], [['session', 'Ada'], 'Hello, Ada!\nGoodbye, Ada!\n'], [['--version'], '1.0.0\n'], [['-v'], '1.0.0\n']]) {
+    const r = run(args);
+    assert.equal(r.status, 0);
+    assert.equal(r.stdout, out);
+    assert.equal(r.stderr, '');
+  }
+});
+
+test('hey error paths and --version precedence', () => {
+  for (const args of [['hello'], ['Hey'], ['heys'], []]) {
+    const r = run(args);
+    assert.equal(r.status, 2);
+    assert.equal(r.stdout, '');
+    assert.equal(r.stderr, 'Usage: greet farewell [name]\n');
+  }
+  const many = run(['hey', 'Ada', 'Grace']);
+  assert.equal(many.status, 2);
+  assert.equal(many.stdout, '');
+  assert.match(many.stderr, /^Usage: greet/);
+  for (const args of [['hey', '--version'], ['--version', 'hey']]) {
+    const r = run(args);
+    assert.equal(r.status, 0);
+    assert.equal(r.stdout, '1.0.0\n');
+    assert.equal(r.stderr, '');
+  }
 });

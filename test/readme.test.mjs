@@ -7,11 +7,14 @@ import { fileURLToPath } from 'node:url';
 const command = fileURLToPath(new URL('../bin/greet.mjs', import.meta.url));
 const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
 
+const INFORMAL_WORD = 'Howdy';
+
 const options = [
   { name: '--version', args: ['--version'], example: 'greet --version', output: ['1.0.0'] },
   { name: 'farewell [name]', args: ['farewell', 'Sara'], example: 'greet farewell Sara', output: ['Goodbye, Sara!'] },
   { name: 'session [name]', args: ['session', 'Sara'], example: 'greet session Sara', output: ['Hello, Sara!', 'Goodbye, Sara!'] },
   { name: 'hi [name]', args: ['hi', 'Ada'], example: 'greet hi Ada', output: ['Hello, Ada!'] },
+  { name: 'hey [name]', args: ['hey', 'Ada'], example: 'greet hey Ada', output: [`${INFORMAL_WORD}, Ada!`] },
 ];
 
 for (const option of options) {
@@ -85,4 +88,22 @@ test('README has one hi [name] row inside the options table', () => {
   assert.ok(cells[3].includes('greet hi Ada') && cells[3].includes('Hello, Ada!'));
   const i = lines.indexOf(rows[0]);
   assert.ok(lines[i - 1].startsWith('|'), 'contiguous with table');
+});
+
+test('README has one hey [name] row inside the options table', () => {
+  const lines = readme.split('\n');
+  const rows = lines.filter((line) => line.startsWith('| `hey [name]`'));
+  assert.equal(rows.length, 1);
+  const cells = rows[0].split(/(?<!\\)\|/).map((c) => c.trim());
+  assert.ok(cells[2].length > 0, 'description');
+  assert.ok(cells[3].includes('greet hey Ada') && cells[3].includes(`${INFORMAL_WORD}, Ada!`));
+  assert.ok(lines[lines.indexOf(rows[0]) - 1].startsWith('|'), 'contiguous with table');
+});
+
+test('no placeholder word remains in any tracked file', () => {
+  const pattern = new RegExp('\\bT' + 'BD\\b');
+  const root = fileURLToPath(new URL('..', import.meta.url));
+  const files = spawnSync('git', ['ls-files'], { cwd: root, encoding: 'utf8' }).stdout.split('\n').filter(Boolean);
+  assert.ok(files.length > 0);
+  for (const file of files) assert.ok(!pattern.test(readFileSync(`${root}/${file}`, 'utf8')), file);
 });
