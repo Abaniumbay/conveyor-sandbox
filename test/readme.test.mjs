@@ -9,7 +9,6 @@ const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
 
 const options = [
   { name: '--version', args: ['--version'], example: 'greet --version', output: ['1.0.0'] },
-  { name: '-v', args: ['-v'], example: 'greet -v', output: ['1.0.0'] },
   { name: 'farewell [name]', args: ['farewell', 'Sara'], example: 'greet farewell Sara', output: ['Goodbye, Sara!'] },
   { name: 'session [name]', args: ['session', 'Sara'], example: 'greet session Sara', output: ['Hello, Sara!', 'Goodbye, Sara!'] },
 ];
@@ -39,4 +38,17 @@ test('README documents --help and -h with a matching example', () => {
   assert.equal(run('-h').stdout, help.stdout);
   const first = help.stdout.split('\n')[0];
   assert.ok(readme.includes(first.replaceAll('|', '\\|')), 'README shows the real first usage line');
+});
+
+test('README documents -v with a matching example', () => {
+  assert.ok(readme.includes('`-v`'), 'option is listed');
+  assert.ok(readme.includes('`greet -v`'), 'example is listed');
+  assert.ok(readme.includes('1.0.0'), 'output is listed');
+
+  const result = spawnSync(process.execPath, [command, '-v'], {
+    encoding: 'utf8',
+    env: { ...process.env, LANG: 'en_US.UTF-8' },
+  });
+  assert.equal(result.status, 0);
+  assert.equal(result.stdout, '1.0.0\n');
 });
