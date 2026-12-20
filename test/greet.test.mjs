@@ -167,3 +167,49 @@ test('docs/reference.md lists the --version option', () => {
 
   assert.match(docs, /`greet`[^]*`--version`[^]*prints the package\s+version[^]*exits 0[^]*without greeting/);
 });
+
+test('prints the package version with -v', () => {
+  const packageJson = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+  const result = run(['-v']);
+
+  assert.equal(result.stdout, `${packageJson.version}\n`);
+  assert.equal(result.stderr, '');
+});
+
+test('-v exits with status 0', () => {
+  assert.equal(run(['-v']).status, 0);
+});
+
+test('-v matches --version independent of cwd and locale', () => {
+  const packageJson = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+  for (const lang of ['fa_IR.UTF-8', 'en_US.UTF-8']) {
+    const short = run(['-v'], lang, tmpdir());
+    const long = run(['--version'], lang, tmpdir());
+
+    assert.equal(short.stdout, `${packageJson.version}\n`);
+    assert.equal(short.stderr, '');
+    assert.equal(short.stdout, long.stdout);
+  }
+});
+
+test('-V is still an unknown option', () => {
+  const result = run(['-V']);
+
+  assert.equal(result.status, 1);
+  assert.equal(result.stdout, '');
+  assert.equal(result.stderr, run(['--help']).stdout);
+});
+
+test('--help lists -v on the --version line and in the usage line', () => {
+  const lines = run(['--help']).stdout.split('\n');
+
+  assert.equal(lines.slice(1).filter((line) => /^--version, -v(\s|$)/.test(line.trim())).length, 1);
+  assert.match(lines[0], /^Usage: greet /);
+  assert.match(lines[0], /\| -v \|/);
+});
+
+test('docs/reference.md mentions -v as the short form of --version', () => {
+  const docs = readFileSync(new URL('../docs/reference.md', import.meta.url), 'utf8');
+
+  assert.match(docs, /`--version`[^]*`-v`/);
+});

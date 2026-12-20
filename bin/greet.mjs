@@ -7,9 +7,9 @@ const args = process.argv.slice(2);
 const command = args[0];
 const name = args[1];
 const usage = `Usage: greet ${command === 'session' ? 'session' : 'farewell'} [name]`;
-const helpText = `Usage: greet [--help | -h | --version | farewell [name] | session [name]]
+const helpText = `Usage: greet [--help | -h | --version | -v | farewell [name] | session [name]]
   --help, -h       Print this usage text.
-  --version        Print the package version.
+  --version, -v    Print the package version.
   farewell [name]  Print a goodbye, optionally to a name.
   session [name]   Print a greeting followed by a goodbye.`;
 const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
@@ -20,7 +20,7 @@ function farewell(name) {
 
 if ((command === '--help' || command === '-h') && args.length === 1) {
   console.log(helpText);
-} else if (args.includes('--version')) {
+} else if (args.includes('--version') || (args.length === 1 && command === '-v')) {
   console.log(version);
 } else if (command?.startsWith('-')) {
   console.error(helpText);
