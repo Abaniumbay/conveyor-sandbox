@@ -12,3 +12,8 @@ jobs:
         with:
           node-version: 22
       - run: npm test
+      - name: Staging scenario that must fail
+        if: contains(github.event.pull_request.title, \x27[ci:fail]\x27)
+        run: |
+          echo "ERROR: staging scenario: expected greeting hello, got bye"
+          exit 1
