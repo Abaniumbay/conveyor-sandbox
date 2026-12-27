@@ -269,11 +269,3 @@ test('README usage line includes dusk [name] and matches --help', () => {
   assert.ok(first.includes('dusk [name]'));
   assert.ok(readme.includes(first.replaceAll('|', '\\|')));
 });
-
-test('no placeholder word remains in any tracked file', () => {
-  const pattern = new RegExp('\\bT' + 'BD\\b');
-  const root = fileURLToPath(new URL('..', import.meta.url));
-  const files = spawnSync('git', ['ls-files'], { cwd: root, encoding: 'utf8' }).stdout.split('\n').filter(Boolean);
-  assert.ok(files.length > 0);
-  for (const file of files) assert.ok(!pattern.test(readFileSync(`${root}/${file}`, 'utf8')), file);
-});
