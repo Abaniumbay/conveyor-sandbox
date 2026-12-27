@@ -13,7 +13,12 @@ jobs:
           node-version: 22
       - run: npm test
       - name: Staging scenario that must fail
-        if: contains(github.event.pull_request.title, '[ci:fail]')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_REF: ${{ github.head_ref }}
         run: |
-          echo "ERROR: staging scenario: expected greeting hello, got bye"
-          exit 1
+          n=$(echo "$HEAD_REF" | sed -nE "s#^conveyor/([0-9]+)-.*#\1#p")
+          if [ -n "$n" ] && gh api "repos/$GITHUB_REPOSITORY/issues/$n/labels" --jq ".[].name" | grep -qx ci-fail; then
+            echo "ERROR: staging scenario: expected greeting hello, got bye"
+            exit 1
+          fi
