@@ -138,7 +138,7 @@ test('prints usage to stdout with --help and -h', () => {
 test('usage text has one line per supported option', () => {
   const lines = run(['--help']).stdout.split('\n');
 
-  for (const option of ['--help, -h', '--version', 'farewell [name]', 'goodbye [name]', 'session [name]', 'hi [name]', 'hey [name]', 'bye [name]', 'night [name]', 'morning [name]', 'evening [name]', 'afternoon [name]', 'dawn [name]', 'noon [name]', 'ok22b35311y [name]', 'okc315df3kg [name]']) {
+  for (const option of ['--help, -h', '--version', 'farewell [name]', 'goodbye [name]', 'session [name]', 'hi [name]', 'hey [name]', 'bye [name]', 'night [name]', 'morning [name]', 'evening [name]', 'afternoon [name]', 'dawn [name]', 'noon [name]', 'ok22b35311y [name]', 'okc315df3kg [name]', 'cic315df3kg [name]']) {
     assert.equal(lines.slice(1).filter((line) => line.trim().startsWith(option)).length, 1, option);
   }
 });
@@ -267,7 +267,7 @@ test('help lists goodbye as an alias right after farewell', () => {
 test('usage synopsis names goodbye', () => {
   const first = run(['--help']).stdout.split('\n')[0];
   assert.match(first, /^Usage: greet/);
-  for (const part of ['farewell [name]', 'goodbye [name]', '| -v |', 'session [name]', 'hi [name]', 'hey [name]', 'bye [name]', 'night [name]', 'morning [name]', 'evening [name]', 'afternoon [name]', 'dawn [name]', 'noon [name]', 'ok22b35311y [name]', 'okc315df3kg [name]']) assert.ok(first.includes(part), part);
+  for (const part of ['farewell [name]', 'goodbye [name]', '| -v |', 'session [name]', 'hi [name]', 'hey [name]', 'bye [name]', 'night [name]', 'morning [name]', 'evening [name]', 'afternoon [name]', 'dawn [name]', 'noon [name]', 'ok22b35311y [name]', 'okc315df3kg [name]', 'cic315df3kg [name]']) assert.ok(first.includes(part), part);
 });
 
 test('goodbye with too many names and unknown words use the farewell usage', () => {
@@ -980,6 +980,85 @@ test('help lists okc315df3kg once with a description and the synopsis', () => {
   assert.equal(lines[0].split('okc315df3kg [name]').length - 1, 1);
   assert.equal(rows.length, 1);
   assert.ok(rows[0].trim().slice('okc315df3kg [name]'.length).trim().length > 0);
+  assert.ok(lines.indexOf(rows[0]) > prevIndex);
+  assert.equal(run(['-h']).stdout, help.stdout);
+  const bogus = run(['--bogus']);
+  assert.equal(bogus.status, 1);
+  assert.equal(bogus.stderr, help.stdout);
+});
+
+test('existing commands and error paths are unchanged', () => {
+  for (const [args, out] of [[['farewell'], 'Goodbye!\n'], [['bye', 'Ada'], 'Ciao, Ada!\n'], [['hey'], 'Howdy, world!\n'], [['hi'], 'Hello, world!\n']]) {
+    const r = run(args, 'en_US.UTF-8');
+    assert.equal(r.status, 0);
+    assert.equal(r.stdout, out);
+  }
+  for (const args of [[], ['bogus']]) {
+    const r = run(args);
+    assert.equal(r.status, 2);
+    assert.equal(r.stderr, 'Usage: greet farewell [name]\n');
+  }
+});
+
+test('cic315df3kg says good cic315df3kg to the default name in any locale', () => {
+  for (const lang of ['en_US.UTF-8', 'fa_IR.UTF-8']) {
+    const result = run(['cic315df3kg'], lang);
+
+    assert.equal(result.status, 0);
+    assert.equal(result.stdout, 'Good cic315df3kg, world!\n');
+    assert.equal(result.stderr, '');
+  }
+});
+
+test('cic315df3kg treats blank names as the default name', () => {
+  for (const name of [' ', '', '   ', '\t']) {
+    const result = run(['cic315df3kg', name]);
+
+    assert.equal(result.status, 0);
+    assert.equal(result.stdout, 'Good cic315df3kg, world!\n');
+    assert.equal(result.stderr, '');
+  }
+});
+
+test('cic315df3kg says good cic315df3kg to a supplied name and trims it', () => {
+  for (const name of ['Ada', '  Ada  ']) {
+    const result = run(['cic315df3kg', name]);
+
+    assert.equal(result.status, 0);
+    assert.equal(result.stdout, 'Good cic315df3kg, Ada!\n');
+    assert.equal(result.stderr, '');
+  }
+});
+
+test('cic315df3kg rejects extra names and non-exact spellings', () => {
+  for (const args of [['cic315df3kg', 'Ada', 'extra'], ['CIC315DF3KG'], ['cic315df3kgs']]) {
+    const result = run(args);
+
+    assert.equal(result.status, 2);
+    assert.equal(result.stdout, '');
+    assert.equal(result.stderr, 'Usage: greet farewell [name]\n');
+  }
+});
+
+test('--version wins over cic315df3kg', () => {
+  for (const args of [['cic315df3kg', '--version'], ['--version', 'cic315df3kg']]) {
+    const result = run(args);
+
+    assert.equal(result.status, 0);
+    assert.equal(result.stdout, '1.0.0\n');
+  }
+});
+
+test('help lists cic315df3kg once with a description and the synopsis', () => {
+  const help = run(['--help']);
+  const lines = help.stdout.split('\n');
+  const rows = lines.slice(1).filter((line) => line.trim().startsWith('cic315df3kg [name]'));
+  const prevIndex = lines.findIndex((line, i) => i > 0 && line.trim().startsWith('ok22b35311y [name]'));
+
+  assert.equal(help.status, 0);
+  assert.equal(lines[0].split('cic315df3kg [name]').length - 1, 1);
+  assert.equal(rows.length, 1);
+  assert.ok(rows[0].trim().slice('cic315df3kg [name]'.length).trim().length > 0);
   assert.ok(lines.indexOf(rows[0]) > prevIndex);
   assert.equal(run(['-h']).stdout, help.stdout);
   const bogus = run(['--bogus']);
