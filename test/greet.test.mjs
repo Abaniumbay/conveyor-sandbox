@@ -800,3 +800,65 @@ test('existing commands and error paths are unchanged', () => {
     assert.equal(r.stderr, 'Usage: greet farewell [name]\n');
   }
 });
+
+test('dusk says good dusk to a supplied name', () => {
+  for (const name of ['Ada', '  Ada  ']) {
+    const result = run(['dusk', name]);
+
+    assert.equal(result.status, 0);
+    assert.equal(result.stdout, 'Good dusk, Ada!\n');
+    assert.equal(result.stderr, '');
+  }
+  for (const lang of ['fa_IR.UTF-8', 'en_US.UTF-8']) {
+    const result = run(['dusk', 'Ada'], lang);
+
+    assert.equal(result.status, 0);
+    assert.equal(result.stdout, 'Good dusk, Ada!\n');
+  }
+});
+
+test('dusk says good dusk to the default name', () => {
+  for (const args of [['dusk'], ['dusk', ' '], ['dusk', '   '], ['dusk', '']]) {
+    const result = run(args);
+
+    assert.equal(result.status, 0);
+    assert.equal(result.stdout, 'Good dusk, world!\n');
+    assert.equal(result.stderr, '');
+  }
+});
+
+test('dusk rejects extra names and non-exact spellings', () => {
+  for (const args of [['dusk', 'Ada', 'extra'], ['Dusk'], ['DUSK'], ['dusks']]) {
+    const result = run(args);
+
+    assert.equal(result.status, 2);
+    assert.equal(result.stdout, '');
+    assert.equal(result.stderr, 'Usage: greet farewell [name]\n');
+  }
+});
+
+test('--version wins over dusk', () => {
+  for (const args of [['dusk', '--version'], ['--version', 'dusk']]) {
+    const result = run(args);
+
+    assert.equal(result.status, 0);
+    assert.equal(result.stdout, '1.0.0\n');
+  }
+});
+
+test('help lists dusk once with a description and the synopsis', () => {
+  const help = run(['--help']);
+  const lines = help.stdout.split('\n');
+  const rows = lines.slice(1).filter((line) => line.trim().startsWith('dusk [name]'));
+
+  assert.equal(help.status, 0);
+  assert.equal(help.stderr, '');
+  assert.equal(lines[0].split('dusk [name]').length - 1, 1);
+  assert.equal(rows.length, 1);
+  assert.ok(rows[0].trim().slice('dusk [name]'.length).trim().length > 0);
+  assert.ok(lines.findIndex((l) => l.trim().startsWith('dusk [name]')) > lines.findIndex((l) => l.trim().startsWith('afternoon [name]')));
+  assert.equal(run(['-h']).stdout, help.stdout);
+  const bogus = run(['--bogus']);
+  assert.equal(bogus.status, 1);
+  assert.equal(bogus.stderr, help.stdout);
+});

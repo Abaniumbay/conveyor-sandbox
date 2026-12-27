@@ -5,7 +5,7 @@ Throwaway repository for testing Conveyor changes on the staging instance
 
 | Option | Description | Example |
 | --- | --- | --- |
-| `--help`, `-h` | Print usage and exit 0. Unknown options print it to stderr and exit 1. | `greet --help` prints `Usage: greet [--help \| -h \| --version \| -v \| farewell [name] \| goodbye [name] \| session [name] \| hi [name] \| hey [name] \| bye [name] \| night [name] \| morning [name] \| evening [name] \| afternoon [name] \| dawn [name]]` followed by one line per option |
+| `--help`, `-h` | Print usage and exit 0. Unknown options print it to stderr and exit 1. | `greet --help` prints `Usage: greet [--help \| -h \| --version \| -v \| farewell [name] \| goodbye [name] \| session [name] \| hi [name] \| hey [name] \| bye [name] \| night [name] \| morning [name] \| evening [name] \| afternoon [name] \| dawn [name] \| dusk [name]]` followed by one line per option |
 | `--version`, `-v` | Print the package version. | `greet --version` prints `1.0.0`; `greet -v` prints `1.0.0` |
 | `farewell [name]` | Print a goodbye, optionally to a name. | `greet farewell Sara` prints `Goodbye, Sara!` |
 | `goodbye [name]` | Alias of `farewell`. | `greet goodbye Sara` prints `Goodbye, Sara!` |
@@ -18,6 +18,7 @@ Throwaway repository for testing Conveyor changes on the staging instance
 | `evening [name]` | Print a good evening, optionally to a name. | `greet evening Ada` prints `Good evening, Ada!` |
 | `afternoon [name]` | Print a good afternoon, optionally to a name. | `greet afternoon Ada` prints `Good afternoon, Ada!` |
 | `dawn [name]` | Print a good dawn, optionally to a name. | `greet dawn Ada` prints `Good dawn, Ada!` |
+| `dusk [name]` | Print a good dusk, optionally to a name. | `greet dusk Ada` prints `Good dusk, Ada!` |
 
 ## Standalone greeting
 

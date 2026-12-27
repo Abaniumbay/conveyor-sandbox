@@ -246,3 +246,34 @@ test('no placeholder word remains in any tracked file', () => {
   assert.ok(files.length > 0);
   for (const file of files) assert.ok(!pattern.test(readFileSync(`${root}/${file}`, 'utf8')), file);
 });
+
+test('README has one dusk [name] row inside the options table', () => {
+  const lines = readme.split('\n');
+  const rows = lines.filter((line) => line.startsWith('| `dusk [name]`'));
+  assert.equal(rows.length, 1);
+  const cells = rows[0].split(/(?<!\\)\|/).map((cell) => cell.trim());
+  assert.ok(cells[2].length > 0, 'description');
+  assert.ok(cells[3].includes('`greet dusk Ada`') && cells[3].includes('Good dusk, Ada!'));
+  assert.ok(lines[lines.indexOf(rows[0]) - 1].startsWith('|'), 'contiguous with table');
+  const result = spawnSync(process.execPath, [command, 'dusk', 'Ada'], {
+    encoding: 'utf8',
+    env: { ...process.env, LANG: 'en_US.UTF-8' },
+  });
+  assert.equal(result.status, 0);
+  assert.equal(result.stdout, 'Good dusk, Ada!\n');
+});
+
+test('README usage line includes dusk [name] and matches --help', () => {
+  const help = spawnSync(process.execPath, [command, '--help'], { encoding: 'utf8' });
+  const first = help.stdout.split('\n')[0];
+  assert.ok(first.includes('dusk [name]'));
+  assert.ok(readme.includes(first.replaceAll('|', '\\|')));
+});
+
+test('no placeholder word remains in any tracked file', () => {
+  const pattern = new RegExp('\\bT' + 'BD\\b');
+  const root = fileURLToPath(new URL('..', import.meta.url));
+  const files = spawnSync('git', ['ls-files'], { cwd: root, encoding: 'utf8' }).stdout.split('\n').filter(Boolean);
+  assert.ok(files.length > 0);
+  for (const file of files) assert.ok(!pattern.test(readFileSync(`${root}/${file}`, 'utf8')), file);
+});
