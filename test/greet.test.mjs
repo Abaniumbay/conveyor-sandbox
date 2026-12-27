@@ -138,7 +138,7 @@ test('prints usage to stdout with --help and -h', () => {
 test('usage text has one line per supported option', () => {
   const lines = run(['--help']).stdout.split('\n');
 
-  for (const option of ['--help, -h', '--version', 'farewell [name]', 'goodbye [name]', 'session [name]', 'hi [name]', 'hey [name]', 'bye [name]', 'night [name]', 'morning [name]', 'evening [name]', 'afternoon [name]', 'dawn [name]', 'noon [name]']) {
+  for (const option of ['--help, -h', '--version', 'farewell [name]', 'goodbye [name]', 'session [name]', 'hi [name]', 'hey [name]', 'bye [name]', 'night [name]', 'morning [name]', 'evening [name]', 'afternoon [name]', 'dawn [name]', 'noon [name]', 'midday [name]']) {
     assert.equal(lines.slice(1).filter((line) => line.trim().startsWith(option)).length, 1, option);
   }
 });
@@ -267,7 +267,7 @@ test('help lists goodbye as an alias right after farewell', () => {
 test('usage synopsis names goodbye', () => {
   const first = run(['--help']).stdout.split('\n')[0];
   assert.match(first, /^Usage: greet/);
-  for (const part of ['farewell [name]', 'goodbye [name]', '| -v |', 'session [name]', 'hi [name]', 'hey [name]', 'bye [name]', 'night [name]', 'morning [name]', 'evening [name]', 'afternoon [name]', 'dawn [name]', 'noon [name]']) assert.ok(first.includes(part), part);
+  for (const part of ['farewell [name]', 'goodbye [name]', '| -v |', 'session [name]', 'hi [name]', 'hey [name]', 'bye [name]', 'night [name]', 'morning [name]', 'evening [name]', 'afternoon [name]', 'dawn [name]', 'noon [name]', 'midday [name]']) assert.ok(first.includes(part), part);
 });
 
 test('goodbye with too many names and unknown words use the farewell usage', () => {
@@ -849,6 +849,73 @@ test('help lists noon once with a description and the synopsis', () => {
   assert.equal(rows.length, 1);
   assert.ok(rows[0].trim().slice('noon [name]'.length).trim().length > 0);
   assert.ok(lines.indexOf(rows[0]) > dawnIndex);
+  assert.equal(run(['-h']).stdout, help.stdout);
+  const bogus = run(['--bogus']);
+  assert.equal(bogus.status, 1);
+  assert.equal(bogus.stderr, help.stdout);
+});
+
+test('midday says good midday to the default name in any locale', () => {
+  for (const lang of ['en_US.UTF-8', 'fa_IR.UTF-8']) {
+    const result = run(['midday'], lang);
+
+    assert.equal(result.status, 0);
+    assert.equal(result.stdout, 'Good midday, world!\n');
+    assert.equal(result.stderr, '');
+  }
+});
+
+test('midday treats blank names as the default name', () => {
+  for (const name of ['', ' ', '   ']) {
+    const result = run(['midday', name]);
+
+    assert.equal(result.status, 0);
+    assert.equal(result.stdout, 'Good midday, world!\n');
+    assert.equal(result.stderr, '');
+  }
+});
+
+test('midday says good midday to a supplied name and trims it', () => {
+  for (const name of ['Ada', '  Ada  ']) {
+    const result = run(['midday', name]);
+
+    assert.equal(result.status, 0);
+    assert.equal(result.stdout, 'Good midday, Ada!\n');
+    assert.equal(result.stderr, '');
+  }
+});
+
+test('midday rejects extra names and non-exact spellings', () => {
+  for (const args of [['midday', 'Ada', 'extra'], ['Midday'], ['MIDDAY'], ['middays']]) {
+    const result = run(args);
+
+    assert.equal(result.status, 2);
+    assert.equal(result.stdout, '');
+    assert.equal(result.stderr, 'Usage: greet farewell [name]\n');
+  }
+});
+
+test('--version wins over midday', () => {
+  for (const args of [['midday', '--version'], ['--version', 'midday']]) {
+    const result = run(args);
+
+    assert.equal(result.status, 0);
+    assert.equal(result.stdout, '1.0.0\n');
+  }
+});
+
+test('help lists midday once with a description and the synopsis', () => {
+  const help = run(['--help']);
+  const lines = help.stdout.split('\n');
+  const rows = lines.slice(1).filter((line) => line.trim().startsWith('midday [name]'));
+  const noonIndex = lines.findIndex((line, i) => i > 0 && line.trim().startsWith('noon [name]'));
+
+  assert.equal(help.status, 0);
+  assert.ok(lines[0].includes('noon [name] | midday [name]'));
+  assert.equal(lines[0].split(' | midday [name]').length - 1, 1);
+  assert.equal(rows.length, 1);
+  assert.ok(rows[0].trim().slice('midday [name]'.length).trim().length > 0);
+  assert.ok(lines.indexOf(rows[0]) > noonIndex);
   assert.equal(run(['-h']).stdout, help.stdout);
   const bogus = run(['--bogus']);
   assert.equal(bogus.status, 1);
