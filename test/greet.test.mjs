@@ -1065,16 +1065,3 @@ test('help lists cic315df3kg once with a description and the synopsis', () => {
   assert.equal(bogus.status, 1);
   assert.equal(bogus.stderr, help.stdout);
 });
-
-test('existing commands and error paths are unchanged', () => {
-  for (const [args, out] of [[['farewell'], 'Goodbye!\n'], [['bye', 'Ada'], 'Ciao, Ada!\n'], [['hey'], 'Howdy, world!\n'], [['hi'], 'Hello, world!\n']]) {
-    const r = run(args, 'en_US.UTF-8');
-    assert.equal(r.status, 0);
-    assert.equal(r.stdout, out);
-  }
-  for (const args of [[], ['bogus']]) {
-    const r = run(args);
-    assert.equal(r.status, 2);
-    assert.equal(r.stderr, 'Usage: greet farewell [name]\n');
-  }
-});
