@@ -262,6 +262,29 @@ test('README usage line includes noon [name]', () => {
   assert.ok(readme.includes(first.replaceAll('|', '\\|')));
 });
 
+test('README has one midday [name] row inside the options table', () => {
+  const lines = readme.split('\n');
+  const rows = lines.filter((line) => line.startsWith('| `midday [name]`'));
+  assert.equal(rows.length, 1);
+  const cells = rows[0].split(/(?<!\\)\|/).map((cell) => cell.trim());
+  assert.ok(cells[2].length > 0, 'description');
+  assert.ok(cells[3].includes('greet midday Ada') && cells[3].includes('Good midday, Ada!'));
+  assert.ok(lines[lines.indexOf(rows[0]) - 1].startsWith('|'), 'contiguous with table');
+  const result = spawnSync(process.execPath, [command, 'midday', 'Ada'], {
+    encoding: 'utf8',
+    env: { ...process.env, LANG: 'en_US.UTF-8' },
+  });
+  assert.equal(result.status, 0);
+  assert.equal(result.stdout, 'Good midday, Ada!\n');
+});
+
+test('README usage line includes midday [name]', () => {
+  const help = spawnSync(process.execPath, [command, '--help'], { encoding: 'utf8' });
+  const first = help.stdout.split('\n')[0];
+  assert.ok(first.includes('midday [name]'));
+  assert.ok(readme.includes(first.replaceAll('|', '\\|')));
+});
+
 test('no placeholder word remains in any tracked file', () => {
   const pattern = new RegExp('\\bT' + 'BD\\b');
   const root = fileURLToPath(new URL('..', import.meta.url));
