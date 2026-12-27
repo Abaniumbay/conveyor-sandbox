@@ -312,7 +312,7 @@ test('README usage line includes okc315df3kg [name]', () => {
   const help = spawnSync(process.execPath, [command, '--help'], { encoding: 'utf8' });
   const first = help.stdout.split('\n')[0];
   assert.ok(first.includes('ok22b35311y [name] | okc315df3kg [name] | cic315df3kg [name]]'));
-  assert.ok(readme.includes('okc315df3kg [name] \| cic315df3kg [name]]'));
+  assert.ok(readme.includes('okc315df3kg [name] \\| cic315df3kg [name]]'));
   assert.ok(readme.includes(first.replaceAll('|', '\\|')));
 });
 
