@@ -5,7 +5,7 @@ Throwaway repository for testing Conveyor changes on the staging instance
 
 | Option | Description | Example |
 | --- | --- | --- |
-| `--help`, `-h` | Print usage and exit 0. Unknown options print it to stderr and exit 1. | `greet --help` prints `Usage: greet [--help \| -h \| --version \| -v \| farewell [name] \| goodbye [name] \| session [name] \| hi [name] \| hey [name] \| bye [name] \| night [name] \| morning [name] \| evening [name] \| afternoon [name] \| dawn [name] \| noon [name] \| ok22b35311y [name] \| okc315df3kg [name] \| ok2951b7r09 [name] \| okdf09a5tfy [name] \| ok276f54y5l [name] \| ok17f32f12x [name]]` followed by one line per option |
+| `--help`, `-h` | Print usage and exit 0. Unknown options print it to stderr and exit 1. | `greet --help` prints `Usage: greet [--help \| -h \| --version \| -v \| farewell [name] \| goodbye [name] \| session [name] \| hi [name] \| hey [name] \| bye [name] \| night [name] \| morning [name] \| evening [name] \| afternoon [name] \| dawn [name] \| noon [name] \| ok22b35311y [name] \| okc315df3kg [name] \| ok2951b7r09 [name] \| okdf09a5tfy [name] \| ok276f54y5l [name] \| ok17f32f12x [name] \| ok6ac405209 [name]]` followed by one line per option |
 | `--version`, `-v` | Print the package version. | `greet --version` prints `1.0.0`; `greet -v` prints `1.0.0` |
 | `farewell [name]` | Print a goodbye, optionally to a name. | `greet farewell Sara` prints `Goodbye, Sara!` |
 | `goodbye [name]` | Alias of `farewell`. | `greet goodbye Sara` prints `Goodbye, Sara!` |
@@ -25,6 +25,7 @@ Throwaway repository for testing Conveyor changes on the staging instance
 | `okdf09a5tfy [name]` | Print a good okdf09a5tfy, optionally to a name. | `greet okdf09a5tfy Ada` prints `Good okdf09a5tfy, Ada!` |
 | `ok276f54y5l [name]` | Print a good ok276f54y5l, optionally to a name. | `greet ok276f54y5l Ada` prints `Good ok276f54y5l, Ada!` |
 | `ok17f32f12x [name]` | Print a good ok17f32f12x, optionally to a name. | `greet ok17f32f12x Ada` prints `Good ok17f32f12x, Ada!` |
+| `ok6ac405209 [name]` | Print a good ok6ac405209, optionally to a name. | `greet ok6ac405209 Ada` prints `Good ok6ac405209, Ada!` |
 
 ## Standalone greeting
 
