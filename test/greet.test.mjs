@@ -1529,7 +1529,7 @@ test('help lists ci7b984f4pu once with a description and the synopsis', () => {
   const help = run(['--help']);
   const lines = help.stdout.split('\n');
   const rows = lines.slice(1).filter((line) => line.trim().startsWith('ci7b984f4pu [name]'));
-  const prevIndex = lines.findIndex((line, i) => i > 0 && line.trim().startsWith('oka5642a2x1 [name]'));
+  const prevIndex = lines.findIndex((line, i) => i > 0 && line.trim().startsWith('ok7b984f4pu [name]'));
 
   assert.equal(help.status, 0);
   assert.equal(lines[0].split('ci7b984f4pu [name]').length - 1, 1);
