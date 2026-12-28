@@ -138,7 +138,7 @@ test('prints usage to stdout with --help and -h', () => {
 test('usage text has one line per supported option', () => {
   const lines = run(['--help']).stdout.split('\n');
 
-  for (const option of ['--help, -h', '--version', 'farewell [name]', 'goodbye [name]', 'session [name]', 'hi [name]', 'hey [name]', 'bye [name]', 'night [name]', 'morning [name]', 'evening [name]', 'afternoon [name]', 'dawn [name]', 'noon [name]', 'ok22b35311y [name]', 'okc315df3kg [name]', 'ok2951b7r09 [name]', 'okdf09a5tfy [name]', 'ok276f54y5l [name]', 'ok17f32f12x [name]', 'ok6ac405209 [name]']) {
+  for (const option of ['--help, -h', '--version', 'farewell [name]', 'goodbye [name]', 'session [name]', 'hi [name]', 'hey [name]', 'bye [name]', 'night [name]', 'morning [name]', 'evening [name]', 'afternoon [name]', 'dawn [name]', 'noon [name]', 'ok22b35311y [name]', 'okc315df3kg [name]', 'ok2951b7r09 [name]', 'okdf09a5tfy [name]', 'ok276f54y5l [name]', 'ok17f32f12x [name]', 'ok6ac405209 [name]', 'oka5642a2x1 [name]']) {
     assert.equal(lines.slice(1).filter((line) => line.trim().startsWith(option)).length, 1, option);
   }
 });
@@ -267,7 +267,7 @@ test('help lists goodbye as an alias right after farewell', () => {
 test('usage synopsis names goodbye', () => {
   const first = run(['--help']).stdout.split('\n')[0];
   assert.match(first, /^Usage: greet/);
-  for (const part of ['farewell [name]', 'goodbye [name]', '| -v |', 'session [name]', 'hi [name]', 'hey [name]', 'bye [name]', 'night [name]', 'morning [name]', 'evening [name]', 'afternoon [name]', 'dawn [name]', 'noon [name]', 'ok22b35311y [name]', 'okc315df3kg [name]', 'ok2951b7r09 [name]', 'okdf09a5tfy [name]', 'ok276f54y5l [name]', 'ok17f32f12x [name]', 'ok6ac405209 [name]']) assert.ok(first.includes(part), part);
+  for (const part of ['farewell [name]', 'goodbye [name]', '| -v |', 'session [name]', 'hi [name]', 'hey [name]', 'bye [name]', 'night [name]', 'morning [name]', 'evening [name]', 'afternoon [name]', 'dawn [name]', 'noon [name]', 'ok22b35311y [name]', 'okc315df3kg [name]', 'ok2951b7r09 [name]', 'okdf09a5tfy [name]', 'ok276f54y5l [name]', 'ok17f32f12x [name]', 'ok6ac405209 [name]', 'oka5642a2x1 [name]']) assert.ok(first.includes(part), part);
 });
 
 test('goodbye with too many names and unknown words use the farewell usage', () => {
@@ -1269,7 +1269,7 @@ test('help lists ok17f32f12x once with a description and the synopsis', () => {
 
   assert.equal(help.status, 0);
   assert.equal(lines[0].split('ok17f32f12x [name]').length - 1, 1);
-  assert.ok(lines[0].includes('| ok17f32f12x [name] | ok6ac405209 [name]]'));
+  assert.ok(lines[0].includes('| ok17f32f12x [name] | ok6ac405209 [name]'));
   assert.equal(rows.length, 1);
   assert.ok(rows[0].trim().slice('ok17f32f12x [name]'.length).trim().length > 0);
   assert.ok(lines.indexOf(rows[0]) > prevIndex);
@@ -1335,9 +1335,75 @@ test('help lists ok6ac405209 once with a description and the synopsis', () => {
 
   assert.equal(help.status, 0);
   assert.equal(lines[0].split('ok6ac405209 [name]').length - 1, 1);
-  assert.ok(lines[0].endsWith('| ok17f32f12x [name] | ok6ac405209 [name]]'));
+  assert.ok(lines[0].includes('| ok17f32f12x [name] | ok6ac405209 [name]'));
   assert.equal(rows.length, 1);
   assert.ok(rows[0].trim().slice('ok6ac405209 [name]'.length).trim().length > 0);
+  assert.ok(lines.indexOf(rows[0]) > prevIndex);
+  assert.equal(run(['-h']).stdout, help.stdout);
+  const bogus = run(['--bogus']);
+  assert.equal(bogus.status, 1);
+  assert.equal(bogus.stderr, help.stdout);
+});
+
+test('oka5642a2x1 says good oka5642a2x1 to a supplied name and trims it', () => {
+  for (const name of ['Ada', '  Ada  ']) {
+    const result = run(['oka5642a2x1', name]);
+
+    assert.equal(result.status, 0);
+    assert.equal(result.stdout, 'Good oka5642a2x1, Ada!\n');
+    assert.equal(result.stderr, '');
+  }
+});
+
+test('oka5642a2x1 says good oka5642a2x1 to the default name', () => {
+  const result = run(['oka5642a2x1']);
+
+  assert.equal(result.status, 0);
+  assert.equal(result.stdout, 'Good oka5642a2x1, world!\n');
+  assert.equal(result.stderr, '');
+});
+
+test('oka5642a2x1 treats blank names as the default name', () => {
+  for (const name of [' ', '', '   ', '\t', '\n']) {
+    const result = run(['oka5642a2x1', name]);
+
+    assert.equal(result.status, 0);
+    assert.equal(result.stdout, 'Good oka5642a2x1, world!\n');
+    assert.equal(result.stderr, '');
+  }
+});
+
+test('oka5642a2x1 rejects extra names and non-exact spellings', () => {
+  for (const args of [['oka5642a2x1', 'Ada', 'extra'], ['OKA5642A2X1'], ['oka5642a2x1s'], ['oka5642a2x']]) {
+    const result = run(args);
+
+    assert.equal(result.status, 2);
+    assert.equal(result.stdout, '');
+    assert.equal(result.stderr, 'Usage: greet farewell [name]\n');
+  }
+});
+
+test('--version wins over oka5642a2x1 and ok6ac405209 is unchanged', () => {
+  for (const args of [['oka5642a2x1', '--version'], ['--version', 'oka5642a2x1']]) {
+    const result = run(args);
+
+    assert.equal(result.status, 0);
+    assert.equal(result.stdout, '1.0.0\n');
+  }
+  assert.equal(run(['ok6ac405209', 'Ada']).stdout, 'Good ok6ac405209, Ada!\n');
+});
+
+test('help lists oka5642a2x1 once with a description and the synopsis', () => {
+  const help = run(['--help']);
+  const lines = help.stdout.split('\n');
+  const rows = lines.slice(1).filter((line) => line.trim().startsWith('oka5642a2x1 [name]'));
+  const prevIndex = lines.findIndex((line, i) => i > 0 && line.trim().startsWith('ok6ac405209 [name]'));
+
+  assert.equal(help.status, 0);
+  assert.equal(lines[0].split('oka5642a2x1 [name]').length - 1, 1);
+  assert.ok(lines[0].endsWith('| ok6ac405209 [name] | oka5642a2x1 [name]]'));
+  assert.equal(rows.length, 1);
+  assert.ok(rows[0].trim().slice('oka5642a2x1 [name]'.length).trim().length > 0);
   assert.ok(lines.indexOf(rows[0]) > prevIndex);
   assert.equal(run(['-h']).stdout, help.stdout);
   const bogus = run(['--bogus']);
