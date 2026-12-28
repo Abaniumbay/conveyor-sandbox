@@ -138,7 +138,7 @@ test('prints usage to stdout with --help and -h', () => {
 test('usage text has one line per supported option', () => {
   const lines = run(['--help']).stdout.split('\n');
 
-  for (const option of ['--help, -h', '--version', 'farewell [name]', 'goodbye [name]', 'session [name]', 'hi [name]', 'hey [name]', 'bye [name]', 'night [name]', 'morning [name]', 'evening [name]', 'afternoon [name]', 'dawn [name]', 'noon [name]', 'ok22b35311y [name]', 'okc315df3kg [name]', 'ok2951b7r09 [name]']) {
+  for (const option of ['--help, -h', '--version', 'farewell [name]', 'goodbye [name]', 'session [name]', 'hi [name]', 'hey [name]', 'bye [name]', 'night [name]', 'morning [name]', 'evening [name]', 'afternoon [name]', 'dawn [name]', 'noon [name]', 'ok22b35311y [name]', 'okc315df3kg [name]', 'ok2951b7r09 [name]', 'okdf09a5tfy [name]']) {
     assert.equal(lines.slice(1).filter((line) => line.trim().startsWith(option)).length, 1, option);
   }
 });
@@ -267,7 +267,7 @@ test('help lists goodbye as an alias right after farewell', () => {
 test('usage synopsis names goodbye', () => {
   const first = run(['--help']).stdout.split('\n')[0];
   assert.match(first, /^Usage: greet/);
-  for (const part of ['farewell [name]', 'goodbye [name]', '| -v |', 'session [name]', 'hi [name]', 'hey [name]', 'bye [name]', 'night [name]', 'morning [name]', 'evening [name]', 'afternoon [name]', 'dawn [name]', 'noon [name]', 'ok22b35311y [name]', 'okc315df3kg [name]', 'ok2951b7r09 [name]']) assert.ok(first.includes(part), part);
+  for (const part of ['farewell [name]', 'goodbye [name]', '| -v |', 'session [name]', 'hi [name]', 'hey [name]', 'bye [name]', 'night [name]', 'morning [name]', 'evening [name]', 'afternoon [name]', 'dawn [name]', 'noon [name]', 'ok22b35311y [name]', 'okc315df3kg [name]', 'ok2951b7r09 [name]', 'okdf09a5tfy [name]']) assert.ok(first.includes(part), part);
 });
 
 test('goodbye with too many names and unknown words use the farewell usage', () => {
@@ -1046,6 +1046,72 @@ test('help lists ok2951b7r09 once with a description and the synopsis', () => {
   assert.equal(lines[0].split('ok2951b7r09 [name]').length - 1, 1);
   assert.equal(rows.length, 1);
   assert.ok(rows[0].trim().slice('ok2951b7r09 [name]'.length).trim().length > 0);
+  assert.ok(lines.indexOf(rows[0]) > prevIndex);
+  assert.equal(run(['-h']).stdout, help.stdout);
+  const bogus = run(['--bogus']);
+  assert.equal(bogus.status, 1);
+  assert.equal(bogus.stderr, help.stdout);
+});
+
+test('okdf09a5tfy says good okdf09a5tfy to the default name in any locale', () => {
+  for (const lang of ['en_US.UTF-8', 'fa_IR.UTF-8']) {
+    const result = run(['okdf09a5tfy'], lang);
+
+    assert.equal(result.status, 0);
+    assert.equal(result.stdout, 'Good okdf09a5tfy, world!\n');
+    assert.equal(result.stderr, '');
+  }
+});
+
+test('okdf09a5tfy treats blank names as the default name', () => {
+  for (const name of [' ', '', '   ', '\t', '\n']) {
+    const result = run(['okdf09a5tfy', name]);
+
+    assert.equal(result.status, 0);
+    assert.equal(result.stdout, 'Good okdf09a5tfy, world!\n');
+    assert.equal(result.stderr, '');
+  }
+});
+
+test('okdf09a5tfy says good okdf09a5tfy to a supplied name and trims it', () => {
+  for (const name of ['Ada', '  Ada  ']) {
+    const result = run(['okdf09a5tfy', name]);
+
+    assert.equal(result.status, 0);
+    assert.equal(result.stdout, 'Good okdf09a5tfy, Ada!\n');
+    assert.equal(result.stderr, '');
+  }
+});
+
+test('okdf09a5tfy rejects extra names and non-exact spellings', () => {
+  for (const args of [['okdf09a5tfy', 'Ada', 'extra'], ['OKDF09A5TFY'], ['okdf09a5tfys']]) {
+    const result = run(args);
+
+    assert.equal(result.status, 2);
+    assert.equal(result.stdout, '');
+    assert.equal(result.stderr, 'Usage: greet farewell [name]\n');
+  }
+});
+
+test('--version wins over okdf09a5tfy', () => {
+  for (const args of [['okdf09a5tfy', '--version'], ['--version', 'okdf09a5tfy']]) {
+    const result = run(args);
+
+    assert.equal(result.status, 0);
+    assert.equal(result.stdout, '1.0.0\n');
+  }
+});
+
+test('help lists okdf09a5tfy once with a description and the synopsis', () => {
+  const help = run(['--help']);
+  const lines = help.stdout.split('\n');
+  const rows = lines.slice(1).filter((line) => line.trim().startsWith('okdf09a5tfy [name]'));
+  const prevIndex = lines.findIndex((line, i) => i > 0 && line.trim().startsWith('ok2951b7r09 [name]'));
+
+  assert.equal(help.status, 0);
+  assert.equal(lines[0].split('okdf09a5tfy [name]').length - 1, 1);
+  assert.equal(rows.length, 1);
+  assert.ok(rows[0].trim().slice('okdf09a5tfy [name]'.length).trim().length > 0);
   assert.ok(lines.indexOf(rows[0]) > prevIndex);
   assert.equal(run(['-h']).stdout, help.stdout);
   const bogus = run(['--bogus']);

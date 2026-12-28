@@ -308,11 +308,11 @@ test('README has one okc315df3kg [name] row inside the options table', () => {
   assert.equal(result.stdout, 'Good okc315df3kg, Ada!\n');
 });
 
-test('README usage line includes okc315df3kg [name] and ok2951b7r09 [name]', () => {
+test('README usage line includes ok2951b7r09 [name] and okdf09a5tfy [name]', () => {
   const help = spawnSync(process.execPath, [command, '--help'], { encoding: 'utf8' });
   const first = help.stdout.split('\n')[0];
-  assert.ok(first.includes('okc315df3kg [name] | ok2951b7r09 [name]]'));
-  assert.ok(readme.includes('okc315df3kg [name] \\| ok2951b7r09 [name]]'));
+  assert.ok(first.includes('okc315df3kg [name] | ok2951b7r09 [name] | okdf09a5tfy [name]]'));
+  assert.ok(readme.includes('okc315df3kg [name] \\| ok2951b7r09 [name] \\| okdf09a5tfy [name]]'));
   assert.ok(readme.includes(first.replaceAll('|', '\\|')));
 });
 
@@ -329,4 +329,19 @@ test('README has one ok2951b7r09 [name] row inside the options table', () => {
   });
   assert.equal(result.status, 0);
   assert.equal(result.stdout, 'Good ok2951b7r09, Ada!\n');
+});
+
+test('README has one okdf09a5tfy [name] row inside the options table', () => {
+  const lines = readme.split('\n');
+  const rows = lines.filter((line) => line.startsWith('| `okdf09a5tfy [name]`'));
+  assert.equal(rows.length, 1);
+  const cells = rows[0].split(/(?<!\\)\|/).map((cell) => cell.trim());
+  assert.ok(cells[2].length > 0, 'description');
+  assert.ok(cells[3].includes('`greet okdf09a5tfy Ada`') && cells[3].includes('Good okdf09a5tfy, Ada!'));
+  const result = spawnSync(process.execPath, [command, 'okdf09a5tfy', 'Ada'], {
+    encoding: 'utf8',
+    env: { ...process.env, LANG: 'en_US.UTF-8' },
+  });
+  assert.equal(result.status, 0);
+  assert.equal(result.stdout, 'Good okdf09a5tfy, Ada!\n');
 });
