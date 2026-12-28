@@ -5,7 +5,7 @@ Throwaway repository for testing Conveyor changes on the staging instance
 
 | Option | Description | Example |
 | --- | --- | --- |
-| `--help`, `-h` | Print usage and exit 0. Unknown options print it to stderr and exit 1. | `greet --help` prints `Usage: greet [--help \| -h \| --version \| -v \| farewell [name] \| goodbye [name] \| session [name] \| hi [name] \| hey [name] \| bye [name] \| night [name] \| morning [name] \| evening [name] \| afternoon [name] \| dawn [name] \| noon [name] \| ok22b35311y [name] \| okc315df3kg [name] \| ok2951b7r09 [name] \| okdf09a5tfy [name]]` followed by one line per option |
+| `--help`, `-h` | Print usage and exit 0. Unknown options print it to stderr and exit 1. | `greet --help` prints `Usage: greet [--help \| -h \| --version \| -v \| farewell [name] \| goodbye [name] \| session [name] \| hi [name] \| hey [name] \| bye [name] \| night [name] \| morning [name] \| evening [name] \| afternoon [name] \| dawn [name] \| noon [name] \| ok22b35311y [name] \| okc315df3kg [name] \| ok2951b7r09 [name] \| okdf09a5tfy [name] \| cidf09a5tfy [name]]` followed by one line per option |
 | `--version`, `-v` | Print the package version. | `greet --version` prints `1.0.0`; `greet -v` prints `1.0.0` |
 | `farewell [name]` | Print a goodbye, optionally to a name. | `greet farewell Sara` prints `Goodbye, Sara!` |
 | `goodbye [name]` | Alias of `farewell`. | `greet goodbye Sara` prints `Goodbye, Sara!` |
@@ -23,6 +23,7 @@ Throwaway repository for testing Conveyor changes on the staging instance
 | `okc315df3kg [name]` | Print a good okc315df3kg, optionally to a name. | `greet okc315df3kg Ada` prints `Good okc315df3kg, Ada!` |
 | `ok2951b7r09 [name]` | Print a good ok2951b7r09, optionally to a name. | `greet ok2951b7r09 Ada` prints `Good ok2951b7r09, Ada!` |
 | `okdf09a5tfy [name]` | Print a good okdf09a5tfy, optionally to a name. | `greet okdf09a5tfy Ada` prints `Good okdf09a5tfy, Ada!` |
+| `cidf09a5tfy [name]` | Print a good cidf09a5tfy, optionally to a name. | `greet cidf09a5tfy Ada` prints `Good cidf09a5tfy, Ada!` |
 
 ## Standalone greeting
 
