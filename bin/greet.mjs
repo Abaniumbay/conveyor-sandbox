@@ -9,7 +9,7 @@ const args = process.argv.slice(2);
 const command = args[0];
 const name = args[1];
 const usage = `Usage: greet ${command === 'session' ? 'session' : 'farewell'} [name]`;
-const helpText = `Usage: greet [--help | -h | --version | -v | farewell [name] | goodbye [name] | session [name] | hi [name] | hey [name] | bye [name] | night [name] | morning [name] | evening [name] | afternoon [name] | dawn [name] | noon [name] | ok22b35311y [name] | okc315df3kg [name]]
+const helpText = `Usage: greet [--help | -h | --version | -v | farewell [name] | goodbye [name] | session [name] | hi [name] | hey [name] | bye [name] | night [name] | morning [name] | evening [name] | afternoon [name] | dawn [name] | noon [name] | ok22b35311y [name] | okc315df3kg [name] | ok2951b7r09 [name]]
   --help, -h       Print this usage text.
   --version, -v    Print the package version.
   farewell [name]  Print a goodbye, optionally to a name.
@@ -25,7 +25,8 @@ const helpText = `Usage: greet [--help | -h | --version | -v | farewell [name] |
   dawn [name]      Print a good dawn, optionally to a name.
   noon [name]      Print a good noon, optionally to a name.
   ok22b35311y [name] Print a good ok22b35311y, optionally to a name.
-  okc315df3kg [name] Print a good okc315df3kg, optionally to a name.`;
+  okc315df3kg [name] Print a good okc315df3kg, optionally to a name.
+  ok2951b7r09 [name] Print a good ok2951b7r09, optionally to a name.`;
 const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 
 function farewell(name) {
@@ -39,7 +40,7 @@ if ((command === '--help' || command === '-h') && args.length === 1) {
 } else if (command?.startsWith('-')) {
   console.error(helpText);
   process.exitCode = 1;
-} else if (!['farewell', 'goodbye', 'session', 'hi', 'hey', 'bye', 'night', 'morning', 'evening', 'afternoon', 'dawn', 'noon', 'ok22b35311y', 'okc315df3kg'].includes(command) || args.length > 2) {
+} else if (!['farewell', 'goodbye', 'session', 'hi', 'hey', 'bye', 'night', 'morning', 'evening', 'afternoon', 'dawn', 'noon', 'ok22b35311y', 'okc315df3kg', 'ok2951b7r09'].includes(command) || args.length > 2) {
   console.error(usage);
   process.exitCode = 2;
 } else if (command === 'session') {
@@ -66,6 +67,8 @@ if ((command === '--help' || command === '-h') && args.length === 1) {
   console.log(`Good ok22b35311y, ${name?.trim() || 'world'}!`);
 } else if (command === 'okc315df3kg') {
   console.log(`Good okc315df3kg, ${name?.trim() || 'world'}!`);
+} else if (command === 'ok2951b7r09') {
+  console.log(`Good ok2951b7r09, ${name?.trim() || 'world'}!`);
 } else if (command === 'dawn') {
   console.log(`Good dawn, ${name?.trim() || 'world'}!`);
 } else {
