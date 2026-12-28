@@ -308,7 +308,7 @@ test('README has one okc315df3kg [name] row inside the options table', () => {
   assert.equal(result.stdout, 'Good okc315df3kg, Ada!\n');
 });
 
-test('README usage line includes ok2951b7r09 [name] and okdf09a5tfy [name]', () => {
+test('README usage line includes okdf09a5tfy [name] and ci276f54y5l [name]', () => {
   const help = spawnSync(process.execPath, [command, '--help'], { encoding: 'utf8' });
   const first = help.stdout.split('\n')[0];
   assert.ok(first.includes('okdf09a5tfy [name] | ok276f54y5l [name] | ci276f54y5l [name]]'));
