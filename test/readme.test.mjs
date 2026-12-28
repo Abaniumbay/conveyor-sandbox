@@ -311,8 +311,8 @@ test('README has one okc315df3kg [name] row inside the options table', () => {
 test('README usage line includes ok2951b7r09 [name] and okdf09a5tfy [name]', () => {
   const help = spawnSync(process.execPath, [command, '--help'], { encoding: 'utf8' });
   const first = help.stdout.split('\n')[0];
-  assert.ok(first.includes('okc315df3kg [name] | ok2951b7r09 [name] | okdf09a5tfy [name] | ok276f54y5l [name]]'));
-  assert.ok(readme.includes('okc315df3kg [name] \\| ok2951b7r09 [name] \\| okdf09a5tfy [name] \\| ok276f54y5l [name]]'));
+  assert.ok(first.includes('okc315df3kg [name] | ok2951b7r09 [name] | okdf09a5tfy [name] | ok276f54y5l [name] | ci17f32f12x [name]]'));
+  assert.ok(readme.includes('okc315df3kg [name] \\| ok2951b7r09 [name] \\| okdf09a5tfy [name] \\| ok276f54y5l [name] \\| ci17f32f12x [name]]'));
   assert.ok(readme.includes(first.replaceAll('|', '\\|')));
 });
 
@@ -359,4 +359,19 @@ test('README has one ok276f54y5l [name] row inside the options table', () => {
   });
   assert.equal(result.status, 0);
   assert.equal(result.stdout, 'Good ok276f54y5l, Ada!\n');
+});
+
+test('README has one ci17f32f12x [name] row inside the options table', () => {
+  const lines = readme.split('\n');
+  const rows = lines.filter((line) => line.startsWith('| `ci17f32f12x [name]`'));
+  assert.equal(rows.length, 1);
+  const cells = rows[0].split(/(?<!\\)\|/).map((cell) => cell.trim());
+  assert.ok(cells[2].length > 0, 'description');
+  assert.ok(cells[3].includes('`greet ci17f32f12x Ada`') && cells[3].includes('Good ci17f32f12x, Ada!'));
+  const result = spawnSync(process.execPath, [command, 'ci17f32f12x', 'Ada'], {
+    encoding: 'utf8',
+    env: { ...process.env, LANG: 'en_US.UTF-8' },
+  });
+  assert.equal(result.status, 0);
+  assert.equal(result.stdout, 'Good ci17f32f12x, Ada!\n');
 });
