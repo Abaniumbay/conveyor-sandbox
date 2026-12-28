@@ -5,7 +5,7 @@ Throwaway repository for testing Conveyor changes on the staging instance
 
 | Option | Description | Example |
 | --- | --- | --- |
-| `--help`, `-h` | Print usage and exit 0. Unknown options print it to stderr and exit 1. | `greet --help` prints `Usage: greet [--help \| -h \| --version \| -v \| farewell [name] \| goodbye [name] \| session [name] \| hi [name] \| hey [name] \| bye [name] \| night [name] \| morning [name] \| evening [name] \| afternoon [name] \| dawn [name] \| noon [name] \| ok22b35311y [name] \| okc315df3kg [name] \| ok2951b7r09 [name] \| okdf09a5tfy [name] \| ok276f54y5l [name] \| ok17f32f12x [name] \| ok6ac405209 [name] \| oka5642a2x1 [name] \| ok7b984f4pu [name]]` followed by one line per option |
+| `--help`, `-h` | Print usage and exit 0. Unknown options print it to stderr and exit 1. | `greet --help` prints `Usage: greet [--help \| -h \| --version \| -v \| farewell [name] \| goodbye [name] \| session [name] \| hi [name] \| hey [name] \| bye [name] \| night [name] \| morning [name] \| evening [name] \| afternoon [name] \| dawn [name] \| noon [name] \| ok22b35311y [name] \| okc315df3kg [name] \| ok2951b7r09 [name] \| okdf09a5tfy [name] \| ok276f54y5l [name] \| ok17f32f12x [name] \| ok6ac405209 [name] \| oka5642a2x1 [name] \| ok7b984f4pu [name] \| ci7b984f4pu [name]]` followed by one line per option |
 | `--version`, `-v` | Print the package version. | `greet --version` prints `1.0.0`; `greet -v` prints `1.0.0` |
 | `farewell [name]` | Print a goodbye, optionally to a name. | `greet farewell Sara` prints `Goodbye, Sara!` |
 | `goodbye [name]` | Alias of `farewell`. | `greet goodbye Sara` prints `Goodbye, Sara!` |
@@ -28,6 +28,7 @@ Throwaway repository for testing Conveyor changes on the staging instance
 | `ok6ac405209 [name]` | Print a good ok6ac405209, optionally to a name. | `greet ok6ac405209 Ada` prints `Good ok6ac405209, Ada!` |
 | `oka5642a2x1 [name]` | Print a good oka5642a2x1, optionally to a name. | `greet oka5642a2x1 Ada` prints `Good oka5642a2x1, Ada!` |
 | `ok7b984f4pu [name]` | Print a good ok7b984f4pu, optionally to a name. | `greet ok7b984f4pu Ada` prints `Good ok7b984f4pu, Ada!` |
+| `ci7b984f4pu [name]` | Print a good ci7b984f4pu, optionally to a name. | `greet ci7b984f4pu Ada` prints `Good ci7b984f4pu, Ada!` |
 
 ## Standalone greeting
 
