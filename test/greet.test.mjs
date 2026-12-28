@@ -1506,7 +1506,7 @@ test('ci7b984f4pu treats blank names as the default name', () => {
 });
 
 test('ci7b984f4pu rejects extra names and non-exact spellings', () => {
-  for (const args of [['ci7b984f4pu', 'Ada', 'extra'], ['OK7B984F4PU'], ['ci7b984f4pus'], ['ok7b984f4p']]) {
+  for (const args of [['ci7b984f4pu', 'Ada', 'extra'], ['CI7B984F4PU'], ['ci7b984f4pus'], ['ci7b984f4p']]) {
     const result = run(args);
 
     assert.equal(result.status, 2);
