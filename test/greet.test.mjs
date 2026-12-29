@@ -116,7 +116,7 @@ test('rejects multiple session names with a usage message', () => {
 });
 
 test('rejects an unknown subcommand with a usage message', () => {
-  const result = run(['hello']);
+  const result = run(['hullo']);
 
   assert.equal(result.status, 2);
   assert.equal(result.stdout, '');
@@ -277,7 +277,7 @@ test('goodbye with too many names and unknown words use the farewell usage', () 
   assert.equal(a.stdout, '');
   assert.match(a.stderr, /^Usage: greet farewell \[name\]\n$/);
   assert.deepEqual([a.status, a.stdout, a.stderr], [b.status, b.stdout, b.stderr]);
-  for (const word of ['goodbyes', 'Goodbye', 'hello']) {
+  for (const word of ['goodbyes', 'Goodbye', 'hullo']) {
     const r = run([word]);
     assert.equal(r.status, 2);
     assert.equal(r.stdout, '');
@@ -308,7 +308,7 @@ test('hi equals the first line of session in every locale', () => {
 });
 
 test('hi with too many names or a different spelling prints usage and exits 2', () => {
-  for (const args of [['hi', 'Ada', 'Grace'], ['hello'], ['hi!'], ['Hi']]) {
+  for (const args of [['hi', 'Ada', 'Grace'], ['hullo'], ['hi!'], ['Hi']]) {
     const r = run(args);
     assert.equal(r.status, 2);
     assert.equal(r.stdout, '');
@@ -367,7 +367,7 @@ test('existing commands keep their output next to hey', () => {
 });
 
 test('hey error paths and --version precedence', () => {
-  for (const args of [['hello'], ['Hey'], ['heys'], []]) {
+  for (const args of [['hullo'], ['Hey'], ['heys'], []]) {
     const r = run(args);
     assert.equal(r.status, 2);
     assert.equal(r.stdout, '');
@@ -1608,4 +1608,44 @@ test('help lists dp4eb7afmw6 once with a description and the synopsis', () => {
   const bogus = run(['--bogus']);
   assert.equal(bogus.status, 1);
   assert.equal(bogus.stderr, help.stdout);
+});
+
+test('hello greets by name, trims, and defaults to world', () => {
+  for (const [args, out] of [[['hello', 'Ada'], 'Hello, Ada!\n'], [['hello', '  Ada  '], 'Hello, Ada!\n'], [['hello'], 'Hello, world!\n']]) {
+    const result = run(args);
+    assert.equal(result.status, 0);
+    assert.equal(result.stdout, out);
+    assert.equal(result.stderr, '');
+  }
+});
+
+test('hello treats blank names like hi', () => {
+  for (const name of ['', ' ', '   ', '\t', '\n']) {
+    const hello = run(['hello', name]);
+    assert.equal(hello.status, 0);
+    assert.equal(hello.stdout, 'Hello, world!\n');
+    assert.equal(hello.stderr, '');
+    const hi = run(['hi', name]);
+    assert.deepEqual([hello.status, hello.stdout, hello.stderr], [hi.status, hi.stdout, hi.stderr]);
+  }
+});
+
+test('hello with too many names uses the same usage error as hi', () => {
+  const hi = run(['hi', 'Ada', 'Grace']);
+  for (const args of [['hello', 'Ada', 'Grace'], ['hello', 'Ada', 'Grace', 'Linus']]) {
+    const result = run(args);
+    assert.equal(result.status, 2);
+    assert.equal(result.stdout, '');
+    assert.equal(result.stderr, 'Usage: greet farewell [name]\n');
+    assert.deepEqual([result.status, result.stdout, result.stderr], [hi.status, hi.stdout, hi.stderr]);
+  }
+});
+
+test('only the exact spelling hello is accepted', () => {
+  for (const args of [['Hello'], ['HELLO', 'Ada'], ['hellos'], ['hell']]) {
+    const result = run(args);
+    assert.equal(result.status, 2);
+    assert.equal(result.stdout, '');
+    assert.equal(result.stderr, 'Usage: greet farewell [name]\n');
+  }
 });
