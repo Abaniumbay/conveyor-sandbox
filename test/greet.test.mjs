@@ -1506,7 +1506,7 @@ test('ok4eb7afmw6 treats blank names as the default name', () => {
 });
 
 test('ok4eb7afmw6 rejects extra names and non-exact spellings', () => {
-  for (const args of [['ok4eb7afmw6', 'Ada', 'extra'], ['OK4EB7AFMW6'], ['ok4eb7afmw6s'], ['ok7b984f4p']]) {
+  for (const args of [['ok4eb7afmw6', 'Ada', 'extra'], ['OK4EB7AFMW6'], ['ok4eb7afmw6s'], ['ok4eb7afmw']]) {
     const result = run(args);
 
     assert.equal(result.status, 2);
