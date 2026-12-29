@@ -138,7 +138,7 @@ test('prints usage to stdout with --help and -h', () => {
 test('usage text has one line per supported option', () => {
   const lines = run(['--help']).stdout.split('\n');
 
-  for (const option of ['--help, -h', '--version', 'farewell [name]', 'goodbye [name]', 'session [name]', 'hi [name]', 'hey [name]', 'bye [name]', 'night [name]', 'morning [name]', 'evening [name]', 'afternoon [name]', 'dawn [name]', 'noon [name]', 'ok22b35311y [name]', 'okc315df3kg [name]', 'ok2951b7r09 [name]', 'okdf09a5tfy [name]', 'ok276f54y5l [name]', 'ok17f32f12x [name]', 'ok6ac405209 [name]', 'oka5642a2x1 [name]', 'ok7b984f4pu [name]', 'ok4eb7afmw6 [name]']) {
+  for (const option of ['--help, -h', '--version', 'farewell [name]', 'goodbye [name]', 'session [name]', 'hi [name]', 'hey [name]', 'bye [name]', 'night [name]', 'morning [name]', 'evening [name]', 'afternoon [name]', 'dawn [name]', 'noon [name]', 'ok22b35311y [name]', 'okc315df3kg [name]', 'ok2951b7r09 [name]', 'okdf09a5tfy [name]', 'ok276f54y5l [name]', 'ok17f32f12x [name]', 'ok6ac405209 [name]', 'oka5642a2x1 [name]', 'ok7b984f4pu [name]', 'ok4eb7afmw6 [name]', 'dp4eb7afmw6 [name]', 'op4eb7afmw6 [name]']) {
     assert.equal(lines.slice(1).filter((line) => line.trim().startsWith(option)).length, 1, option);
   }
 });
@@ -1600,7 +1600,7 @@ test('help lists dp4eb7afmw6 once with a description and the synopsis', () => {
 
   assert.equal(help.status, 0);
   assert.equal(lines[0].split('dp4eb7afmw6 [name]').length - 1, 1);
-  assert.ok(lines[0].endsWith('| ok4eb7afmw6 [name] | dp4eb7afmw6 [name]]'));
+  assert.ok(lines[0].includes('| ok4eb7afmw6 [name] | dp4eb7afmw6 [name]'));
   assert.equal(rows.length, 1);
   assert.ok(rows[0].trim().slice('dp4eb7afmw6 [name]'.length).trim().length > 0);
   assert.ok(lines.indexOf(rows[0]) > prevIndex);
@@ -1615,6 +1615,12 @@ test('hello greets by name, trims, and defaults to world', () => {
     const result = run(args);
     assert.equal(result.status, 0);
     assert.equal(result.stdout, out);
+test('op4eb7afmw6 says good op4eb7afmw6 to a supplied name and trims it', () => {
+  for (const name of ['Ada', '  Ada  ']) {
+    const result = run(['op4eb7afmw6', name]);
+
+    assert.equal(result.status, 0);
+    assert.equal(result.stdout, 'Good op4eb7afmw6, Ada!\n');
     assert.equal(result.stderr, '');
   }
 });
@@ -1644,8 +1650,58 @@ test('hello with too many names uses the same usage error as hi', () => {
 test('only the exact spelling hello is accepted', () => {
   for (const args of [['Hello'], ['HELLO', 'Ada'], ['hellos'], ['hell']]) {
     const result = run(args);
+test('op4eb7afmw6 says good op4eb7afmw6 to the default name', () => {
+  const result = run(['op4eb7afmw6']);
+
+  assert.equal(result.status, 0);
+  assert.equal(result.stdout, 'Good op4eb7afmw6, world!\n');
+  assert.equal(result.stderr, '');
+});
+
+test('op4eb7afmw6 treats blank names as the default name', () => {
+  for (const name of [' ', '', '   ', '\t', '\n']) {
+    const result = run(['op4eb7afmw6', name]);
+
+    assert.equal(result.status, 0);
+    assert.equal(result.stdout, 'Good op4eb7afmw6, world!\n');
+    assert.equal(result.stderr, '');
+  }
+});
+
+test('op4eb7afmw6 rejects extra names and non-exact spellings', () => {
+  for (const args of [['op4eb7afmw6', 'Ada', 'extra'], ['OP4EB7AFMW6'], ['op4eb7afmw6s'], ['op4eb7afmw']]) {
+    const result = run(args);
+
     assert.equal(result.status, 2);
     assert.equal(result.stdout, '');
     assert.equal(result.stderr, 'Usage: greet farewell [name]\n');
   }
+});
+
+test('--version wins over op4eb7afmw6 and ok7b984f4pu is unchanged', () => {
+  for (const args of [['op4eb7afmw6', '--version'], ['--version', 'op4eb7afmw6']]) {
+    const result = run(args);
+
+    assert.equal(result.status, 0);
+    assert.equal(result.stdout, '1.0.0\n');
+  }
+  assert.equal(run(['ok7b984f4pu', 'Ada']).stdout, 'Good ok7b984f4pu, Ada!\n');
+});
+
+test('help lists op4eb7afmw6 once with a description and the synopsis', () => {
+  const help = run(['--help']);
+  const lines = help.stdout.split('\n');
+  const rows = lines.slice(1).filter((line) => line.trim().startsWith('op4eb7afmw6 [name]'));
+  const prevIndex = lines.findIndex((line, i) => i > 0 && line.trim().startsWith('dp4eb7afmw6 [name]'));
+
+  assert.equal(help.status, 0);
+  assert.equal(lines[0].split('op4eb7afmw6 [name]').length - 1, 1);
+  assert.ok(lines[0].endsWith('| dp4eb7afmw6 [name] | op4eb7afmw6 [name]]'));
+  assert.equal(rows.length, 1);
+  assert.ok(rows[0].trim().slice('op4eb7afmw6 [name]'.length).trim().length > 0);
+  assert.ok(lines.indexOf(rows[0]) > prevIndex);
+  assert.equal(run(['-h']).stdout, help.stdout);
+  const bogus = run(['--bogus']);
+  assert.equal(bogus.status, 1);
+  assert.equal(bogus.stderr, help.stdout);
 });
