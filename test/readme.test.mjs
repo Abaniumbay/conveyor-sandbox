@@ -520,3 +520,9 @@ test('README usage line includes rl4eb7afmw6 [name]', () => {
   assert.ok(first.includes('rl4eb7afmw6 [name]'));
   assert.ok(readme.includes(first.replaceAll('|', '\\|')));
 });
+
+test('NOTES.md exists, is non-empty and ends with a newline', () => {
+  const notes = readFileSync(new URL('../NOTES.md', import.meta.url), 'utf8');
+  assert.ok(notes.length > 0);
+  assert.ok(notes.endsWith('\n'));
+});
