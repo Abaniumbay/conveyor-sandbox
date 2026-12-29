@@ -497,6 +497,13 @@ test('README has one hello [name] row inside the options table', () => {
   assert.ok(cells[2].length > 0, 'description');
   assert.ok(cells[3].includes('`greet hello Ada`') && cells[3].includes('Hello, Ada!'));
   const result = spawnSync(process.execPath, [command, 'hello', 'Ada'], {
+    encoding: 'utf8',
+    env: { ...process.env, LANG: 'en_US.UTF-8' },
+  });
+  assert.equal(result.status, 0);
+  assert.equal(result.stdout, 'Hello, Ada!\n');
+});
+
 test('README has one op4eb7afmw6 [name] row inside the options table', () => {
   const lines = readme.split('\n');
   const rows = lines.filter((line) => line.startsWith('| `op4eb7afmw6 [name]`'));
@@ -510,7 +517,6 @@ test('README has one op4eb7afmw6 [name] row inside the options table', () => {
     env: { ...process.env, LANG: 'en_US.UTF-8' },
   });
   assert.equal(result.status, 0);
-  assert.equal(result.stdout, 'Hello, Ada!\n');
   assert.equal(result.stdout, 'Good op4eb7afmw6, Ada!\n');
 });
 
