@@ -5,7 +5,7 @@ Throwaway repository for testing Conveyor changes on the staging instance
 
 | Option | Description | Example |
 | --- | --- | --- |
-| `--help`, `-h` | Print usage and exit 0. Unknown options print it to stderr and exit 1. | `greet --help` prints `Usage: greet [--help \| -h \| --version \| -v \| farewell [name] \| goodbye [name] \| session [name] \| hi [name] \| hey [name] \| bye [name] \| night [name] \| morning [name] \| evening [name] \| afternoon [name] \| dawn [name] \| noon [name] \| ok22b35311y [name] \| okc315df3kg [name] \| ok2951b7r09 [name] \| okdf09a5tfy [name] \| ok276f54y5l [name] \| ok17f32f12x [name] \| ok6ac405209 [name] \| oka5642a2x1 [name] \| ok7b984f4pu [name] \| ok4eb7afmw6 [name] \| dp4eb7afmw6 [name] \| okc19ed5q04 [name] \| dpc19ed5q04 [name]]` followed by one line per option |
+| `--help`, `-h` | Print usage and exit 0. Unknown options print it to stderr and exit 1. | `greet --help` prints `Usage: greet [--help \| -h \| --version \| -v \| farewell [name] \| goodbye [name] \| session [name] \| hi [name] \| hey [name] \| bye [name] \| night [name] \| morning [name] \| evening [name] \| afternoon [name] \| dawn [name] \| noon [name] \| ok22b35311y [name] \| okc315df3kg [name] \| ok2951b7r09 [name] \| okdf09a5tfy [name] \| ok276f54y5l [name] \| ok17f32f12x [name] \| ok6ac405209 [name] \| oka5642a2x1 [name] \| ok7b984f4pu [name] \| ok4eb7afmw6 [name] \| dp4eb7afmw6 [name] \| okc19ed5q04 [name] \| dpc19ed5q04 [name] \| opc19ed5q04 [name]]` followed by one line per option |
 | `--version`, `-v` | Print the package version. | `greet --version` prints `1.0.0`; `greet -v` prints `1.0.0` |
 | `farewell [name]` | Print a goodbye, optionally to a name. | `greet farewell Sara` prints `Goodbye, Sara!` |
 | `goodbye [name]` | Alias of `farewell`. | `greet goodbye Sara` prints `Goodbye, Sara!` |
@@ -32,6 +32,7 @@ Throwaway repository for testing Conveyor changes on the staging instance
 | `dp4eb7afmw6 [name]` | Print a good dp4eb7afmw6, optionally to a name. | `greet dp4eb7afmw6 Ada` prints `Good dp4eb7afmw6, Ada!` |
 | `okc19ed5q04 [name]` | Print a good okc19ed5q04, optionally to a name. | `greet okc19ed5q04 Ada` prints `Good okc19ed5q04, Ada!` |
 | `dpc19ed5q04 [name]` | Print a good dpc19ed5q04, optionally to a name. | `greet dpc19ed5q04 Ada` prints `Good dpc19ed5q04, Ada!` |
+| `opc19ed5q04 [name]` | Print a good opc19ed5q04, optionally to a name. | `greet opc19ed5q04 Ada` prints `Good opc19ed5q04, Ada!` |
 | `hello [name]` | Print a greeting, optionally to a name. | `greet hello Ada` prints `Hello, Ada!` |
 
 ## Standalone greeting
