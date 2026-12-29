@@ -1723,7 +1723,7 @@ test('help lists dpc19ed5q04 once with a description and the synopsis', () => {
 
   assert.equal(help.status, 0);
   assert.equal(lines[0].split('dpc19ed5q04 [name]').length - 1, 1);
-  assert.ok(lines[0].endsWith('| okc19ed5q04 [name] | dpc19ed5q04 [name]]'));
+  assert.ok(lines[0].includes('| okc19ed5q04 [name] | dpc19ed5q04 [name]'));
   assert.equal(rows.length, 1);
   assert.ok(rows[0].trim().slice('dpc19ed5q04 [name]'.length).trim().length > 0);
   assert.ok(lines.indexOf(rows[0]) > prevIndex);
@@ -1771,4 +1771,58 @@ test('only the exact spelling hello is accepted', () => {
     assert.equal(result.stdout, '');
     assert.equal(result.stderr, 'Usage: greet farewell [name]\n');
   }
+});
+
+test('rlc19ed5q04 greets a name, trims it and defaults to world', () => {
+  for (const name of ['Ada', '  Ada  ', '\tAda\t']) {
+    const result = run(['rlc19ed5q04', name]);
+    assert.equal(result.status, 0);
+    assert.equal(result.stdout, 'Good rlc19ed5q04, Ada!\n');
+    assert.equal(result.stderr, '');
+  }
+  for (const args of [['rlc19ed5q04'], ...['', ' ', '   ', '\t', '\n'].map((n) => ['rlc19ed5q04', n])]) {
+    const result = run(args);
+    assert.equal(result.status, 0);
+    assert.equal(result.stdout, 'Good rlc19ed5q04, world!\n');
+    assert.equal(result.stderr, '');
+  }
+  assert.equal(run(['dp4eb7afmw6', 'Ada']).stdout, 'Good dp4eb7afmw6, Ada!\n');
+  assert.equal(run(['hello', 'Ada']).stdout, 'Hello, Ada!\n');
+});
+
+test('rlc19ed5q04 rejects extra names and non-exact spellings', () => {
+  const hi = run(['hi', 'Ada', 'Grace']);
+  for (const args of [['rlc19ed5q04', 'Ada', 'extra'], ['rlc19ed5q04', 'Ada', 'Grace', 'Linus'], ['RLC19ED5Q04'], ['rlc19ed5q04s'], ['rlc19ed5q0']]) {
+    const result = run(args);
+    assert.equal(result.status, 2);
+    assert.equal(result.stdout, '');
+    assert.equal(result.stderr, 'Usage: greet farewell [name]\n');
+    assert.deepEqual([result.status, result.stdout, result.stderr], [hi.status, hi.stdout, hi.stderr]);
+  }
+});
+
+test('--version wins over rlc19ed5q04', () => {
+  for (const args of [['rlc19ed5q04', '--version'], ['--version', 'rlc19ed5q04']]) {
+    const result = run(args);
+    assert.equal(result.status, 0);
+    assert.equal(result.stdout, '1.0.0\n');
+  }
+});
+
+test('help lists rlc19ed5q04 once with a description and the synopsis', () => {
+  const help = run(['--help']);
+  const lines = help.stdout.split('\n');
+  const rows = lines.slice(1).filter((line) => line.trim().startsWith('rlc19ed5q04 [name]'));
+  const prevIndex = lines.findIndex((line, i) => i > 0 && line.trim().startsWith('dpc19ed5q04 [name]'));
+
+  assert.equal(help.status, 0);
+  assert.equal(lines[0].split('rlc19ed5q04 [name]').length - 1, 1);
+  assert.ok(lines[0].endsWith('| dpc19ed5q04 [name] | rlc19ed5q04 [name]]'));
+  assert.equal(rows.length, 1);
+  assert.ok(rows[0].trim().slice('rlc19ed5q04 [name]'.length).trim().length > 0);
+  assert.ok(lines.indexOf(rows[0]) > prevIndex);
+  assert.equal(run(['-h']).stdout, help.stdout);
+  const bogus = run(['--bogus']);
+  assert.equal(bogus.status, 1);
+  assert.equal(bogus.stderr, help.stdout);
 });
