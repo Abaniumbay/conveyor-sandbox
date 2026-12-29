@@ -1600,7 +1600,7 @@ test('help lists dp4eb7afmw6 once with a description and the synopsis', () => {
 
   assert.equal(help.status, 0);
   assert.equal(lines[0].split('dp4eb7afmw6 [name]').length - 1, 1);
-  assert.ok(lines[0].includes('| ok4eb7afmw6 [name] | dp4eb7afmw6 [name] | okc19ed5q04 [name]]'));
+  assert.ok(lines[0].includes('| ok4eb7afmw6 [name] | dp4eb7afmw6 [name]'));
   assert.equal(rows.length, 1);
   assert.ok(rows[0].trim().slice('dp4eb7afmw6 [name]'.length).trim().length > 0);
   assert.ok(lines.indexOf(rows[0]) > prevIndex);
@@ -1667,9 +1667,65 @@ test('help lists okc19ed5q04 once with a description and the synopsis', () => {
 
   assert.equal(help.status, 0);
   assert.equal(lines[0].split('okc19ed5q04 [name]').length - 1, 1);
-  assert.ok(lines[0].endsWith('| dp4eb7afmw6 [name] | okc19ed5q04 [name]]'));
+  assert.ok(lines[0].includes('| dp4eb7afmw6 [name] | okc19ed5q04 [name]'));
   assert.equal(rows.length, 1);
   assert.ok(rows[0].trim().slice('okc19ed5q04 [name]'.length).trim().length > 0);
+  assert.ok(lines.indexOf(rows[0]) > prevIndex);
+  assert.equal(run(['-h']).stdout, help.stdout);
+  const bogus = run(['--bogus']);
+  assert.equal(bogus.status, 1);
+  assert.equal(bogus.stderr, help.stdout);
+});
+
+test('dpc19ed5q04 says good dpc19ed5q04 to a supplied name and trims it', () => {
+  for (const name of ['Ada', '  Ada  ']) {
+    const result = run(['dpc19ed5q04', name]);
+
+    assert.equal(result.status, 0);
+    assert.equal(result.stdout, 'Good dpc19ed5q04, Ada!\n');
+    assert.equal(result.stderr, '');
+  }
+});
+
+test('dpc19ed5q04 says good dpc19ed5q04 to the default name', () => {
+  const result = run(['dpc19ed5q04']);
+
+  assert.equal(result.status, 0);
+  assert.equal(result.stdout, 'Good dpc19ed5q04, world!\n');
+  assert.equal(result.stderr, '');
+});
+
+test('dpc19ed5q04 treats blank names as the default name', () => {
+  for (const name of [' ', '', '   ', '\t', '\n']) {
+    const result = run(['dpc19ed5q04', name]);
+
+    assert.equal(result.status, 0);
+    assert.equal(result.stdout, 'Good dpc19ed5q04, world!\n');
+    assert.equal(result.stderr, '');
+  }
+});
+
+test('dpc19ed5q04 rejects extra names and non-exact spellings', () => {
+  for (const args of [['dpc19ed5q04', 'Ada', 'extra'], ['DPC19ED5Q04'], ['dpc19ed5q04s'], ['dpc19ed5q0']]) {
+    const result = run(args);
+
+    assert.equal(result.status, 2);
+    assert.equal(result.stdout, '');
+    assert.equal(result.stderr, 'Usage: greet farewell [name]\n');
+  }
+});
+
+test('help lists dpc19ed5q04 once with a description and the synopsis', () => {
+  const help = run(['--help']);
+  const lines = help.stdout.split('\n');
+  const rows = lines.slice(1).filter((line) => line.trim().startsWith('dpc19ed5q04 [name]'));
+  const prevIndex = lines.findIndex((line, i) => i > 0 && line.trim().startsWith('okc19ed5q04 [name]'));
+
+  assert.equal(help.status, 0);
+  assert.equal(lines[0].split('dpc19ed5q04 [name]').length - 1, 1);
+  assert.ok(lines[0].endsWith('| okc19ed5q04 [name] | dpc19ed5q04 [name]]'));
+  assert.equal(rows.length, 1);
+  assert.ok(rows[0].trim().slice('dpc19ed5q04 [name]'.length).trim().length > 0);
   assert.ok(lines.indexOf(rows[0]) > prevIndex);
   assert.equal(run(['-h']).stdout, help.stdout);
   const bogus = run(['--bogus']);
