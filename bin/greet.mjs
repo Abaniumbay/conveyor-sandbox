@@ -48,7 +48,7 @@ if ((command === '--help' || command === '-h') && args.length === 1) {
 } else if (command?.startsWith('-')) {
   console.error(helpText);
   process.exitCode = 1;
-} else if (!['farewell', 'goodbye', 'session', 'hi', 'hey', 'bye', 'night', 'morning', 'evening', 'afternoon', 'dawn', 'noon', 'ok22b35311y', 'okc315df3kg', 'ok2951b7r09', 'okdf09a5tfy', 'ok276f54y5l', 'ok17f32f12x', 'ok6ac405209', 'oka5642a2x1', 'ok7b984f4pu', 'ok4eb7afmw6', 'dp4eb7afmw6'].includes(command) || args.length > 2) {
+} else if (!['farewell', 'goodbye', 'session', 'hi', 'hey', 'bye', 'night', 'morning', 'evening', 'afternoon', 'dawn', 'noon', 'ok22b35311y', 'okc315df3kg', 'ok2951b7r09', 'okdf09a5tfy', 'ok276f54y5l', 'ok17f32f12x', 'ok6ac405209', 'oka5642a2x1', 'ok7b984f4pu', 'ok4eb7afmw6', 'dp4eb7afmw6', 'hello'].includes(command) || args.length > 2) {
   console.error(usage);
   process.exitCode = 2;
 } else if (command === 'session') {
@@ -56,6 +56,8 @@ if ((command === '--help' || command === '-h') && args.length === 1) {
   console.log(greeting(sessionName));
   console.log(farewell(sessionName));
 } else if (command === 'hi') {
+  console.log(greeting(name?.trim() || undefined));
+} else if (command === 'hello') {
   console.log(greeting(name?.trim() || undefined));
 } else if (command === 'hey') {
   console.log(`${INFORMAL_WORD}, ${name?.trim() || 'world'}!`);

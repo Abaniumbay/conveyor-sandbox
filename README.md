@@ -30,6 +30,7 @@ Throwaway repository for testing Conveyor changes on the staging instance
 | `ok7b984f4pu [name]` | Print a good ok7b984f4pu, optionally to a name. | `greet ok7b984f4pu Ada` prints `Good ok7b984f4pu, Ada!` |
 | `ok4eb7afmw6 [name]` | Print a good ok4eb7afmw6, optionally to a name. | `greet ok4eb7afmw6 Ada` prints `Good ok4eb7afmw6, Ada!` |
 | `dp4eb7afmw6 [name]` | Print a good dp4eb7afmw6, optionally to a name. | `greet dp4eb7afmw6 Ada` prints `Good dp4eb7afmw6, Ada!` |
+| `hello [name]` | Print a greeting, optionally to a name. | `greet hello Ada` prints `Hello, Ada!` |
 
 ## Standalone greeting
 
