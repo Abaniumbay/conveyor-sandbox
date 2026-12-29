@@ -1533,9 +1533,76 @@ test('help lists ok4eb7afmw6 once with a description and the synopsis', () => {
 
   assert.equal(help.status, 0);
   assert.equal(lines[0].split('ok4eb7afmw6 [name]').length - 1, 1);
-  assert.ok(lines[0].endsWith('| ok7b984f4pu [name] | ok4eb7afmw6 [name]]'));
+  assert.ok(lines[0].includes('| ok7b984f4pu [name] | ok4eb7afmw6 [name]'));
   assert.equal(rows.length, 1);
   assert.ok(rows[0].trim().slice('ok4eb7afmw6 [name]'.length).trim().length > 0);
+  assert.ok(lines.indexOf(rows[0]) > prevIndex);
+  assert.equal(run(['-h']).stdout, help.stdout);
+  const bogus = run(['--bogus']);
+  assert.equal(bogus.status, 1);
+  assert.equal(bogus.stderr, help.stdout);
+});
+
+test('dp4eb7afmw6 says good dp4eb7afmw6 to a supplied name and trims it', () => {
+  for (const name of ['Ada', '  Ada  ']) {
+    const result = run(['dp4eb7afmw6', name]);
+
+    assert.equal(result.status, 0);
+    assert.equal(result.stdout, 'Good dp4eb7afmw6, Ada!\n');
+    assert.equal(result.stderr, '');
+  }
+});
+
+test('dp4eb7afmw6 says good dp4eb7afmw6 to the default name', () => {
+  const result = run(['dp4eb7afmw6']);
+
+  assert.equal(result.status, 0);
+  assert.equal(result.stdout, 'Good dp4eb7afmw6, world!\n');
+  assert.equal(result.stderr, '');
+});
+
+test('dp4eb7afmw6 treats blank names as the default name', () => {
+  for (const name of [' ', '', '   ', '\t', '\n']) {
+    const result = run(['dp4eb7afmw6', name]);
+
+    assert.equal(result.status, 0);
+    assert.equal(result.stdout, 'Good dp4eb7afmw6, world!\n');
+    assert.equal(result.stderr, '');
+  }
+});
+
+test('dp4eb7afmw6 rejects extra names and non-exact spellings', () => {
+  for (const args of [['dp4eb7afmw6', 'Ada', 'extra'], ['DP4EB7AFMW6'], ['dp4eb7afmw6s'], ['dp4eb7afmw']]) {
+    const result = run(args);
+
+    assert.equal(result.status, 2);
+    assert.equal(result.stdout, '');
+    assert.equal(result.stderr, 'Usage: greet farewell [name]\n');
+  }
+});
+
+test('--version wins over dp4eb7afmw6 and neighbours are unchanged', () => {
+  for (const args of [['dp4eb7afmw6', '--version'], ['--version', 'dp4eb7afmw6']]) {
+    const result = run(args);
+
+    assert.equal(result.status, 0);
+    assert.equal(result.stdout, '1.0.0\n');
+  }
+  assert.equal(run(['ok7b984f4pu', 'Ada']).stdout, 'Good ok7b984f4pu, Ada!\n');
+  assert.equal(run(['dawn', 'Ada']).stdout, 'Good dawn, Ada!\n');
+});
+
+test('help lists dp4eb7afmw6 once with a description and the synopsis', () => {
+  const help = run(['--help']);
+  const lines = help.stdout.split('\n');
+  const rows = lines.slice(1).filter((line) => line.trim().startsWith('dp4eb7afmw6 [name]'));
+  const prevIndex = lines.findIndex((line, i) => i > 0 && line.trim().startsWith('ok4eb7afmw6 [name]'));
+
+  assert.equal(help.status, 0);
+  assert.equal(lines[0].split('dp4eb7afmw6 [name]').length - 1, 1);
+  assert.ok(lines[0].endsWith('| ok4eb7afmw6 [name] | dp4eb7afmw6 [name]]'));
+  assert.equal(rows.length, 1);
+  assert.ok(rows[0].trim().slice('dp4eb7afmw6 [name]'.length).trim().length > 0);
   assert.ok(lines.indexOf(rows[0]) > prevIndex);
   assert.equal(run(['-h']).stdout, help.stdout);
   const bogus = run(['--bogus']);
