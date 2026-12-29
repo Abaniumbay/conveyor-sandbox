@@ -1615,12 +1615,6 @@ test('hello greets by name, trims, and defaults to world', () => {
     const result = run(args);
     assert.equal(result.status, 0);
     assert.equal(result.stdout, out);
-test('rl4eb7afmw6 says good rl4eb7afmw6 to a supplied name and trims it', () => {
-  for (const name of ['Ada', '  Ada  ']) {
-    const result = run(['rl4eb7afmw6', name]);
-
-    assert.equal(result.status, 0);
-    assert.equal(result.stdout, 'Good rl4eb7afmw6, Ada!\n');
     assert.equal(result.stderr, '');
   }
 });
@@ -1650,6 +1644,22 @@ test('hello with too many names uses the same usage error as hi', () => {
 test('only the exact spelling hello is accepted', () => {
   for (const args of [['Hello'], ['HELLO', 'Ada'], ['hellos'], ['hell']]) {
     const result = run(args);
+    assert.equal(result.status, 2);
+    assert.equal(result.stdout, '');
+    assert.equal(result.stderr, 'Usage: greet farewell [name]\n');
+  }
+});
+
+test('rl4eb7afmw6 says good rl4eb7afmw6 to a supplied name and trims it', () => {
+  for (const name of ['Ada', '  Ada  ']) {
+    const result = run(['rl4eb7afmw6', name]);
+
+    assert.equal(result.status, 0);
+    assert.equal(result.stdout, 'Good rl4eb7afmw6, Ada!\n');
+    assert.equal(result.stderr, '');
+  }
+});
+
 test('rl4eb7afmw6 says good rl4eb7afmw6 to the default name', () => {
   const result = run(['rl4eb7afmw6']);
 
