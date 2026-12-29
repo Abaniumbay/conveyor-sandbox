@@ -9,7 +9,7 @@ const args = process.argv.slice(2);
 const command = args[0];
 const name = args[1];
 const usage = `Usage: greet ${command === 'session' ? 'session' : 'farewell'} [name]`;
-const helpText = `Usage: greet [--help | -h | --version | -v | farewell [name] | goodbye [name] | session [name] | hi [name] | hey [name] | bye [name] | night [name] | morning [name] | evening [name] | afternoon [name] | dawn [name] | noon [name] | ok22b35311y [name] | okc315df3kg [name] | ok2951b7r09 [name] | okdf09a5tfy [name] | ok276f54y5l [name] | ok17f32f12x [name] | ok6ac405209 [name] | oka5642a2x1 [name] | ok7b984f4pu [name] | ok4eb7afmw6 [name] | dp4eb7afmw6 [name] | okc19ed5q04 [name]]
+const helpText = `Usage: greet [--help | -h | --version | -v | farewell [name] | goodbye [name] | session [name] | hi [name] | hey [name] | bye [name] | night [name] | morning [name] | evening [name] | afternoon [name] | dawn [name] | noon [name] | ok22b35311y [name] | okc315df3kg [name] | ok2951b7r09 [name] | okdf09a5tfy [name] | ok276f54y5l [name] | ok17f32f12x [name] | ok6ac405209 [name] | oka5642a2x1 [name] | ok7b984f4pu [name] | ok4eb7afmw6 [name] | dp4eb7afmw6 [name] | okc19ed5q04 [name] | cic19ed5q04 [name]]
   --help, -h       Print this usage text.
   --version, -v    Print the package version.
   farewell [name]  Print a goodbye, optionally to a name.
@@ -35,7 +35,8 @@ const helpText = `Usage: greet [--help | -h | --version | -v | farewell [name] |
   ok7b984f4pu [name] Print a good ok7b984f4pu, optionally to a name.
   ok4eb7afmw6 [name] Print a good ok4eb7afmw6, optionally to a name.
   dp4eb7afmw6 [name] Print a good dp4eb7afmw6, optionally to a name.
-  okc19ed5q04 [name] Print a good okc19ed5q04, optionally to a name.`;
+  okc19ed5q04 [name] Print a good okc19ed5q04, optionally to a name.
+  cic19ed5q04 [name] Print a good cic19ed5q04, optionally to a name.`;
 const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 
 function farewell(name) {
@@ -49,7 +50,7 @@ if ((command === '--help' || command === '-h') && args.length === 1) {
 } else if (command?.startsWith('-')) {
   console.error(helpText);
   process.exitCode = 1;
-} else if (!['farewell', 'goodbye', 'session', 'hi', 'hey', 'bye', 'night', 'morning', 'evening', 'afternoon', 'dawn', 'noon', 'ok22b35311y', 'okc315df3kg', 'ok2951b7r09', 'okdf09a5tfy', 'ok276f54y5l', 'ok17f32f12x', 'ok6ac405209', 'oka5642a2x1', 'ok7b984f4pu', 'ok4eb7afmw6', 'dp4eb7afmw6', 'okc19ed5q04', 'hello'].includes(command) || args.length > 2) {
+} else if (!['farewell', 'goodbye', 'session', 'hi', 'hey', 'bye', 'night', 'morning', 'evening', 'afternoon', 'dawn', 'noon', 'ok22b35311y', 'okc315df3kg', 'ok2951b7r09', 'okdf09a5tfy', 'ok276f54y5l', 'ok17f32f12x', 'ok6ac405209', 'oka5642a2x1', 'ok7b984f4pu', 'ok4eb7afmw6', 'dp4eb7afmw6', 'okc19ed5q04', 'cic19ed5q04', 'hello'].includes(command) || args.length > 2) {
   console.error(usage);
   process.exitCode = 2;
 } else if (command === 'session') {
@@ -98,6 +99,8 @@ if ((command === '--help' || command === '-h') && args.length === 1) {
   console.log(`Good dp4eb7afmw6, ${name?.trim() || 'world'}!`);
 } else if (command === 'okc19ed5q04') {
   console.log(`Good okc19ed5q04, ${name?.trim() || 'world'}!`);
+} else if (command === 'cic19ed5q04') {
+  console.log(`Good cic19ed5q04, ${name?.trim() || 'world'}!`);
 } else if (command === 'dawn') {
   console.log(`Good dawn, ${name?.trim() || 'world'}!`);
 } else {
